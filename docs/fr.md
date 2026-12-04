@@ -53,7 +53,7 @@
 
 #### Ranking
 
-- RF-RAN-01: El sistema debe clasificar a los usuario por orden según la cantidad de problemas y días activos durante un rango de inicio y final (ciclos de universidad).
+- RF-RAN-01: El sistema debe clasificar a los usuario por orden según la cantidad de problemas y días activos (días en los que inició sesión en la plataforma) durante un rango de inicio y final (ciclos de universidad).
 - RF-RAN-02: El sistema debe comparar el cambio de la posición del miembro con la anterior semana.
 - RF-RAN-03: El sistema debe clasificar de manera generar y por nivel.
 
@@ -79,7 +79,7 @@
 
 ##### En el club
 
-- RF-PER-09: El sistema debe calcular, para el ciclo actual, los problemas resueltos, los días activos, la racha actual de días, la mejor racha y la mejor performance en simulaciones con su formato y fecha.
+- RF-PER-09: El sistema debe calcular, para el ciclo actual, los problemas resueltos, los días activos (días en los que inició sesión en la plataforma), la racha actual de días, la mejor racha y la mejor performance en simulaciones con su formato y fecha.
 - RF-PER-10: El sistema debe mostrar la actividad de las últimas 20 semanas (RF-EST-02), considerando solo resoluciones verificadas, junto con la cantidad de días activos del mes actual.
 - RF-PER-11: El sistema debe mostrar la cantidad de problemas resueltos por mes durante el ciclo actual (RF-EST-03).
 - RF-PER-12: El sistema debe mostrar el avance del miembro en el catálogo de Guía como problemas verificados resueltos sobre el total de cada nivel (RF-EST-06).
@@ -102,7 +102,7 @@
 - RF-PER-26: El sistema debe calcular la cantidad de problemas resueltos por etiqueta (tag) de Codeforces, ordenadas de mayor a menor.
 - RF-PER-27: El sistema debe calcular la cantidad y el porcentaje de envíos por veredicto (AC, WA, TLE, MLE, RE y CE), el total de envíos y el porcentaje de problemas aceptados al primer intento.
 - RF-PER-28: El sistema debe mostrar los últimos 8 contests con fecha, nombre del contest con enlace, puesto, cambio de rating y rating final, junto con un enlace a todos los contests del miembro en Codeforces.
-- RF-PER-29: El sistema debe calcular, para una semana, el rating máximo, los problemas resueltos, los envíos por veredicto (AC, WA, TLE y otros), el problema más difícil resuelto, el rating promedio de los resueltos y la cantidad de contests normales y virtuales.
+- RF-PER-29: El sistema debe calcular, para cada semana (de domingo a sábado), el rating máximo alcanzado en la semana, los problemas resueltos, los envíos por veredicto (AC, WA, TLE y otros), el problema más difícil resuelto, el rating promedio de los resueltos y la cantidad de contests normales y virtuales.
 - RF-PER-30: El sistema debe permitir navegar entre la semana actual y las semanas anteriores, y mostrar un resumen de la semana anterior.
 - RF-PER-31: El sistema debe listar los problemas con envíos y sin AC, con el número de contest, la letra y el enlace al problema, incluidos los de gym.
 - RF-PER-32: El sistema debe permitir abrir el perfil del miembro en Codeforces.
@@ -125,6 +125,13 @@
 - RF-CUA-06: El sistema debe permitir la exportación de un problema registrado.
 - RF-CUA-07: El sistema debe permitir la eliminación de un problema registrado.
 - RF-CUA-08: El sistema debe permitir editar la ficha de un problema registrado.
+
+#### Anuncios
+
+- RF-ANU-01: El sistema debe mostrar al estudiante los anuncios activos (ya publicados y dentro de su fecha de vigencia) dirigidos a todos los miembros o a su nivel (beginner, junior o senior).
+- RF-ANU-02: El sistema debe indicar al estudiante la cantidad de anuncios nuevos que aún no ha visto.
+- RF-ANU-03: El sistema debe mostrar cada anuncio con su autor, fecha de publicación y mensaje, ordenados del más reciente al más antiguo, y marcar como nuevos los que el estudiante aún no ha visto.
+- RF-ANU-04: El sistema debe registrar como vistos los anuncios cuando el estudiante los abra.
 
 #### General
 
