@@ -92,7 +92,7 @@
 - RF-PER-16: El sistema debe mostrar la evolución del rating con la fecha y el rating resultante de cada contest, junto con el rating máximo y su fecha.
 - RF-PER-17: El sistema debe calcular la cantidad de problemas resueltos por día durante el último año.
 - RF-PER-18: El sistema debe calcular el rating máximo de los problemas resueltos cada día durante el último año.
-- RF-PER-19: El sistema debe permitir ver la actividad del último año por cantidad de problemas resueltos (RF-PER-17) o por dificultad (RF-PER-18).
+- RF-PER-19: El sistema debe permitir ver la actividad del último año, organizada en semanas de lunes a domingo, por cantidad de problemas resueltos (RF-PER-17) o por dificultad (RF-PER-18).
 - RF-PER-20: El sistema debe calcular la cantidad de problemas resueltos en el último mes, la racha máxima de días histórica, la racha máxima del último año y la racha máxima del último mes.
 - RF-PER-21: El sistema debe calcular la cantidad de problemas resueltos agrupados por rating, desde 800 en intervalos de 100.
 - RF-PER-22: El sistema debe calcular la cantidad de problemas resueltos por índice (A, B, C, D, E, F y G en adelante).
@@ -102,7 +102,7 @@
 - RF-PER-26: El sistema debe calcular la cantidad de problemas resueltos por etiqueta (tag) de Codeforces, ordenadas de mayor a menor.
 - RF-PER-27: El sistema debe calcular la cantidad y el porcentaje de envíos por veredicto (AC, WA, TLE, MLE, RE y CE), el total de envíos y el porcentaje de problemas aceptados al primer intento.
 - RF-PER-28: El sistema debe mostrar los últimos 8 contests con fecha, nombre del contest con enlace, puesto, cambio de rating y rating final, junto con un enlace a todos los contests del miembro en Codeforces.
-- RF-PER-29: El sistema debe calcular, para cada semana (de domingo a sábado), el rating máximo alcanzado en la semana, los problemas resueltos, los envíos por veredicto (AC, WA, TLE y otros), el problema más difícil resuelto, el rating promedio de los resueltos y la cantidad de contests normales y virtuales.
+- RF-PER-29: El sistema debe calcular, para cada semana (de lunes a domingo), el rating máximo alcanzado en la semana, los problemas resueltos, los envíos por veredicto (AC, WA, TLE y otros), el problema más difícil resuelto, el rating promedio de los resueltos y la cantidad de contests normales y virtuales.
 - RF-PER-30: El sistema debe permitir navegar entre la semana actual y las semanas anteriores, y mostrar un resumen de la semana anterior.
 - RF-PER-31: El sistema debe listar los problemas con envíos y sin AC, con el número de contest, la letra y el enlace al problema, incluidos los de gym.
 - RF-PER-32: El sistema debe permitir abrir el perfil del miembro en Codeforces.
