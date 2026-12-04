@@ -87,6 +87,24 @@
 - RF60: El sistema debe guardar los problemas con envíos y sin AC, de Codeforces (con número, letra y link).
 - RF61: El sistema debe guardar el puesto en el nivel del gpc, puesto general y fecha de entrada al grupo de estudio.
 
+#### Cuaderno
+
+- RF62: El sistema debe permitir el registro de problemas con los datos del nombre, juez, link, rating, fecha, temas, resultado (Solo, Pista, Editorial, No salió), Tiempo, Interpretación del enunciado, señal de la solución, idea para resolver el problema y los problemas que se cometieron junto a un comentario.
+
+- RF63: El sistema debe programar repasos de los problemas registrados.
+
+- RF64: El sistema debe mostrar los repasos programados para el día actual, los atrasados, los realizados durante la semana, los que se realizarán los próximos 7 días y más adelante.
+
+- RF65: El sistema debe permitir exportar una copia de seguridad con la información del nombre de la app, la versión, la fecha de exportación, y los datos de cada uno de los problemas registrados.
+
+- RF66: El sistema debe permitir importar una copia de seguridad con la informacion del nombre de la app, la versión, la fecha de exportación, y los datos de cada uno de los problemas registrados.
+
+- RF67: El sistema debe permitir la exportación de un problema registrado.
+
+- RF68: El sistema debe permtir la eliminación de un problema registrado.
+
+- RF69: El sistema debe permitir editar la ficha de un problema registrado.
+
 #### General
 
-- RF62: El sistema debe asignar rangos de rating a nivel de Codeforces
+- RFXX: El sistema debe asignar rangos de rating a nivel de Codeforces.
