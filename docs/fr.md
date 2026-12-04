@@ -6,15 +6,15 @@
 
 #### Entrar
 
-- RF-ENT-01: El sistema debe permitir iniciar sesion con correo o handle de Coderforces y Contrasena
+- RF-ENT-01: El sistema debe permitir iniciar sesion con correo o handle de Codeforces y Contrasena
 - RF-ENT-02: El sistema debe permitir recibir la solicitud de recuperacion de contrasena con su correo
-- RF-ENT-03: El sistema debe notificar al profesor/admin sobre la solicitud de de recuperacion de contrasena de una cuenta verificada
-- RF-ENT-04: El sistema debe verificar que la solicitud de recuperacoin de contrasena es de un usuario existente
+- RF-ENT-03: El sistema debe notificar al profesor/admin sobre la solicitud de recuperacion de contrasena de una cuenta verificada
+- RF-ENT-04: El sistema debe verificar que la solicitud de recuperacion de contrasena es de un usuario existente
 
 #### Crea tu cuenta
 
 - RF-REG-01: El sistema debe permitir crear una cuenta con correo, nombre, apellido y contrasena
-- RF-REG-02: El sistema debe validar que la contrasena contenga al menos 8 digitos
+- RF-REG-02: El sistema debe validar que la contrasena contenga al menos 8 caracteres
 - RF-REG-03: El sistema debe verificar que el correo sea unico
 - RF-REG-04: El sistema debe validar que los campos del formulario de registro no esten vacios
 - RF-REG-05: El sistema debe registrar el handle de codeforces y relacionarlo a una cuenta recientemente creada
@@ -37,13 +37,13 @@
 
 #### Estadísticas
 
-- RF-EST-01: El sistema debe calcular los días con soluciones, cantidad de problemas resuletos y subtemas trabajados en intervalo de 7 días, mes actual y total
+- RF-EST-01: El sistema debe calcular los días con soluciones, cantidad de problemas resueltos y subtemas trabajados en intervalo de 7 días, mes actual y total
 - RF-EST-02: El sistema debe calcular la cantidad máxima y mínima de problemas resueltos en un intervalo de 20 semanas, además de calcular la cantidad de problemas de cada día.
 - RF-EST-03: El sistema debe calcular la cantidad de problemas resueltos por mes
 - RF-EST-04: El sistema debe calcular la cantidad de problemas resueltos por subtema de los 3 niveles de estudio (beginner, junior, y senior)
 - RF-EST-05: El sistema debe calcular la cantidad de problemas verificados resueltos por subtema.
 - RF-EST-06: El sistema debe calcular el total de problemas verificados de cada nivel
-- RF-EST-07: El sistema debe calcular el total de problemas del día resuletos por mes, junto a la racha del usuario y su mejor racha.
+- RF-EST-07: El sistema debe calcular el total de problemas del día resueltos por mes, junto a la racha del usuario y su mejor racha.
 - RF-EST-08: El sistema debe calcular la cantidad de duelos en sus 3 posibles resultados (Victorias, Empates, Derrotas)
 - RF-EST-09: El sistema debe calcular el performance de las simulaciones según la categoría
 - RF-EST-10: El sistema debe calcular el promedio del performance de las 10 ultimas simulaciones según la categoría
@@ -65,35 +65,55 @@
 
 #### Perfil
 
+- RF-PER-01: El sistema debe permitir a los miembros del club y al profesor ver el perfil de cualquier miembro a partir de su handle.
+- RF-PER-02: El sistema debe mostrar un mensaje de miembro no encontrado cuando el handle no exista o ya no pertenezca al club.
+- RF-PER-03: El sistema debe organizar el perfil en dos pestañas: "En el club" y "En Codeforces".
+
 ##### Cabecera
 
-- RF-PER-01: El sistema debe guardar el puesto en el nivel del gpc, puesto general y fecha de entrada al grupo de estudio.
+- RF-PER-04: El sistema debe mostrar la foto de perfil (o la inicial del handle si no tiene foto), el handle, el rango y el rating actual de Codeforces (RF-GEN-01) y el nivel del miembro en el GPC.
+- RF-PER-05: El sistema debe mostrar el puesto del miembro en el ranking de su nivel y en el ranking general del ciclo actual, según RF-RAN-01 y RF-RAN-03.
+- RF-PER-06: El sistema debe mostrar la fecha de ingreso del miembro al grupo de estudio, registrada por el profesor.
+- RF-PER-07: El sistema debe permitir, desde el perfil de otro miembro, compararse con él y retarlo a duelo.
+- RF-PER-08: El sistema debe indicar, en el perfil propio, que es la vista que tienen los demás miembros, sin mostrar las opciones de comparar ni retar a duelo.
 
 ##### En el club
 
-- RF-PER-02: El sistema debe almacenar los problemas resueltos en el ciclo, los días activos, la racha actual de días y el mejor performance con modo y fecha.
-- Ver RF-EST-02 a RF-EST-04
-- RF-PER-03: El sistema debe filtrar las últimas 4 simulaciones con fecha, formato, cantidad de problemas resueltos y performance.
+- RF-PER-09: El sistema debe calcular, para el ciclo actual, los problemas resueltos, los días activos, la racha actual de días, la mejor racha y la mejor performance en simulaciones con su formato y fecha.
+- RF-PER-10: El sistema debe mostrar la actividad de las últimas 20 semanas (RF-EST-02), considerando solo resoluciones verificadas, junto con la cantidad de días activos del mes actual.
+- RF-PER-11: El sistema debe mostrar la cantidad de problemas resueltos por mes durante el ciclo actual (RF-EST-03).
+- RF-PER-12: El sistema debe mostrar el avance del miembro en el catálogo de Guía como problemas verificados resueltos sobre el total de cada nivel (RF-EST-06).
+- RF-PER-13: El sistema debe mostrar las 4 simulaciones más recientes con fecha, formato, problemas resueltos sobre el total y performance.
 
 ##### En Codeforces
 
-- RF-PER-04: El sistema debe obtener el rating actual, nivel, cantidad de problemas resueltos en total, cantidad de problemas resueltos en el año, cantidad de contests en las que se participaron y mejor puesto en un contest. Todos los datos de codeforces
-- RF-PER-05: El sistema debe obtener el rating máximo junto a la fecha, de Codeforces.
-- RF-PER-06: El sistema debe obtener los datos históricos de los contests (fecha) y cambio de rating, de Codeforces.
-- RF-PER-07: El sistema debe obtener la cantidad máxima y mínima de problemas resueltos en el último año, de Codeforces.
-- RF-PER-08: El sistema debe obtener la cantidad de problemas resueltos por día en el último año, de Codeforces.
-- RF-PER-09: El sistema debe obtener la cantidad de problemas resuletos en el último mes, la racha máxima de días, la racha máxima del año y la racha máxima del mes, de Codeforces.
-- RF-PER-10: El sistema debe obtener el mayor rating de los problemas resueltos por día durante el último año, de Codeforces.
-- RF-PER-11: El sistema debe obtener el rating de todos los problemas resueltos que pertecen a un contest de codeforces.
-- RF-PER-12: El sistema debe obtener la letra de los problemas resueltos de un contest de Codeforces.
-- RF-PER-13: El sistema debe calcular el promedio de rating para todos los problemas resueltos con rating de codeforces.
-- RF-PER-14: El sistema debe obtener el máximo y mínimo delta del rating provocado por un contest con fecha, de Codeforces.
-- RF-PER-15: El sistema debe obtener la fecha del primer AC en codeforces.
-- RF-PER-16: El sistema debe obtener la cantidad de problemas resueltos por tema, de Codeforces.
-- RF-PER-17: El sistema debe obtener cantidad de envíos por estado, de Codeforces.
-- RF-PER-18: El sistema debe guardar el registro de los últimos 8 contests, con fecha, nombre del contest (con link), puesto, diferencia de rating y rating final, de Codeforces.
-- RF-PER-19: El sistema debe obtener el rating máximo, problemas resueltos, envíos (con estados), problema más dífícil, rating promedio, contests normales y contests virtuales de la semana, de Codeforces.
-- RF-PER-20: El sistema debe guardar los problemas con envíos y sin AC, de Codeforces (con número, letra y link).
+- RF-PER-14: El sistema debe obtener de Codeforces el perfil, el historial de rating y los envíos del miembro.
+- RF-PER-15: El sistema debe mostrar el rating actual con su rango, la cantidad total de problemas resueltos, los resueltos en el último año, la cantidad de contests con rating y el mejor puesto obtenido en un contest.
+- RF-PER-16: El sistema debe mostrar la evolución del rating con la fecha y el rating resultante de cada contest, junto con el rating máximo y su fecha.
+- RF-PER-17: El sistema debe calcular la cantidad de problemas resueltos por día durante el último año.
+- RF-PER-18: El sistema debe calcular el rating máximo de los problemas resueltos cada día durante el último año.
+- RF-PER-19: El sistema debe permitir ver la actividad del último año por cantidad de problemas resueltos (RF-PER-17) o por dificultad (RF-PER-18).
+- RF-PER-20: El sistema debe calcular la cantidad de problemas resueltos en el último mes, la racha máxima de días histórica, la racha máxima del último año y la racha máxima del último mes.
+- RF-PER-21: El sistema debe calcular la cantidad de problemas resueltos agrupados por rating, desde 800 en intervalos de 100.
+- RF-PER-22: El sistema debe calcular la cantidad de problemas resueltos por índice (A, B, C, D, E, F y G en adelante).
+- RF-PER-23: El sistema debe calcular el rating del problema más difícil resuelto y el rating promedio de los problemas resueltos que tienen rating.
+- RF-PER-24: El sistema debe calcular la mayor subida y la mayor caída de rating en un contest, cada una con su fecha.
+- RF-PER-25: El sistema debe obtener la fecha del primer AC en Codeforces.
+- RF-PER-26: El sistema debe calcular la cantidad de problemas resueltos por etiqueta (tag) de Codeforces, ordenadas de mayor a menor.
+- RF-PER-27: El sistema debe calcular la cantidad y el porcentaje de envíos por veredicto (AC, WA, TLE, MLE, RE y CE), el total de envíos y el porcentaje de problemas aceptados al primer intento.
+- RF-PER-28: El sistema debe mostrar los últimos 8 contests con fecha, nombre del contest con enlace, puesto, cambio de rating y rating final, junto con un enlace a todos los contests del miembro en Codeforces.
+- RF-PER-29: El sistema debe calcular, para una semana, el rating máximo, los problemas resueltos, los envíos por veredicto (AC, WA, TLE y otros), el problema más difícil resuelto, el rating promedio de los resueltos y la cantidad de contests normales y virtuales.
+- RF-PER-30: El sistema debe permitir navegar entre la semana actual y las semanas anteriores, y mostrar un resumen de la semana anterior.
+- RF-PER-31: El sistema debe listar los problemas con envíos y sin AC, con el número de contest, la letra y el enlace al problema, incluidos los de gym.
+- RF-PER-32: El sistema debe permitir abrir el perfil del miembro en Codeforces.
+
+##### Comparar
+
+- RF-PER-33: El sistema debe mostrar, al comparar dos miembros, la foto, el handle, el rating, el nivel y el puesto general de cada uno.
+- RF-PER-34: El sistema debe comparar, para el ciclo actual o el mes actual, los problemas resueltos, los días activos, la racha actual, la mejor racha, la mejor performance y la cantidad de simulaciones de ambos miembros.
+- RF-PER-35: El sistema debe mostrar el historial de duelos entre ambos miembros, con el balance de victorias y derrotas y, por cada duelo, el resultado (victoria, empate o derrota), el marcador, la cantidad de problemas, el rating mínimo de los problemas y la fecha.
+- RF-PER-36: El sistema debe comparar el avance de ambos miembros en el catálogo de Guía por nivel (problemas verificados resueltos sobre el total).
+- RF-PER-37: El sistema debe comparar la performance de las últimas 6 simulaciones de ambos miembros.
 
 #### Cuaderno
 
@@ -103,9 +123,9 @@
 - RF-CUA-04: El sistema debe permitir exportar una copia de seguridad con la información del nombre de la app, la versión, la fecha de exportación, y los datos de cada uno de los problemas registrados.
 - RF-CUA-05: El sistema debe permitir importar una copia de seguridad con la informacion del nombre de la app, la versión, la fecha de exportación, y los datos de cada uno de los problemas registrados.
 - RF-CUA-06: El sistema debe permitir la exportación de un problema registrado.
-- RF-CUA-07: El sistema debe permtir la eliminación de un problema registrado.
+- RF-CUA-07: El sistema debe permitir la eliminación de un problema registrado.
 - RF-CUA-08: El sistema debe permitir editar la ficha de un problema registrado.
 
 #### General
 
-- RF-GEN-01: El sistema debe asignar rangos de rating a nivel de Codeforces.
+- RF-GEN-01: El sistema debe determinar el rango de Codeforces a partir del rating (Newbie < 1200, Pupil 1200-1399, Specialist 1400-1599, Expert 1600-1899, Candidate Master 1900-2099, Master 2100-2399, Grandmaster >= 2400) y mostrarlo con su color.
