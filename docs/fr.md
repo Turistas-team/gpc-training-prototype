@@ -35,6 +35,38 @@
 - RF-GUI-05: El sistema debe validar si un usuario ha completado manualmente un problema extra
 - RF-GUI-06: El sistema debe guardar links de recursos relacionados con el subtema
 
+#### Duelo
+
+##### Sala
+
+- RF-DUE-01: El sistema debe permitir crear una sala de duelo eligiendo la cantidad de problemas (3, 5 o 7) y el rango de rating de los problemas.
+- RF-DUE-02: El sistema debe mantener el rango de rating con una amplitud de 400 puntos, ajustable de 100 en 100, con un límite inferior entre 800 y 3100.
+- RF-DUE-03: El sistema debe establecer 15 minutos por problema y 30 segundos de descanso entre rondas.
+- RF-DUE-04: El sistema debe generar un código de sala y un enlace para invitar al rival.
+- RF-DUE-05: El sistema debe permitir a cualquier usuario con cuenta unirse a una sala con su código o su enlace.
+- RF-DUE-06: El sistema debe permitir cambiar las reglas de la sala mientras el rival no se haya unido.
+- RF-DUE-07: El sistema debe mostrar a ambos jugadores con su foto, handle, rango y rating, junto con las reglas del duelo y la confirmación de que el rival las aceptó.
+- RF-DUE-08: El sistema debe permitir al creador de la sala iniciar el duelo cuando el rival haya aceptado las reglas.
+- RF-DUE-09: El sistema debe seleccionar al azar problemas de Codeforces dentro del rango de rating que ninguno de los dos jugadores haya resuelto antes.
+
+##### Partida
+
+- RF-DUE-10: El sistema debe presentar un problema por ronda, con su nombre, enlace a Codeforces y un temporizador de 15 minutos.
+- RF-DUE-11: El sistema debe permitir al jugador verificar en Codeforces si obtuvo AC en el problema de la ronda.
+- RF-DUE-12: El sistema debe otorgar el punto de la ronda al primer jugador que obtenga AC, y no otorgarlo a nadie si se acaba el tiempo sin AC.
+- RF-DUE-13: El sistema debe mostrar durante el duelo los puntos de cada jugador y el resultado de cada ronda.
+- RF-DUE-14: El sistema debe mostrar en el descanso entre rondas quién ganó la ronda y el marcador, y permitir saltar el descanso.
+- RF-DUE-15: El sistema debe determinar al ganador por cantidad de puntos y declarar empate cuando ambos tengan los mismos puntos.
+- RF-DUE-16: El sistema debe mostrar al finalizar el marcador por problema con, para cada jugador, el tiempo en que obtuvo AC, la cantidad de intentos fallidos y el total de puntos, con enlace a cada problema.
+- RF-DUE-17: El sistema debe permitir pedir la revancha con las mismas reglas al terminar el duelo.
+
+##### Historial
+
+- RF-DUE-18: El sistema debe guardar cada duelo con el rival, resultado, marcador, cantidad de problemas, rango de rating y fecha.
+- RF-DUE-19: El sistema debe mostrar el historial de duelos del estudiante con el total de victorias, derrotas y empates y, por cada duelo, el rival (foto, handle, rango y rating), resultado, marcador, cantidad de problemas, rango de rating y fecha.
+- RF-DUE-20: El sistema debe permitir retar de nuevo a un rival del historial, creando una sala con la misma cantidad de problemas y el mismo rango de rating.
+- RF-DUE-21: El sistema debe contar los problemas resueltos en un duelo para el ranking del ciclo como cualquier otro problema resuelto, sin considerar el resultado del duelo.
+
 #### Estadísticas
 
 - RF-EST-01: El sistema debe calcular los días con soluciones, cantidad de problemas resueltos y subtemas trabajados en intervalo de 7 días, mes actual y total
