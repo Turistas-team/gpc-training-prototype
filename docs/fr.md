@@ -35,6 +35,36 @@
 - RF-GUI-05: El sistema debe validar si un usuario ha completado manualmente un problema extra
 - RF-GUI-06: El sistema debe guardar links de recursos relacionados con el subtema
 
+#### Simulación
+
+##### Configuración
+
+- RF-SIM-01: El sistema debe permitir elegir el formato de la simulación: Rápida (3 problemas en 60 minutos), Normal (4 problemas en 120 minutos) o Div. 2 (6 problemas en 120 minutos).
+- RF-SIM-02: El sistema debe recomendar como nivel el rating actual del estudiante redondeado a la centena, entre 800 y 2600.
+- RF-SIM-03: El sistema debe permitir ajustar el nivel de 100 en 100 entre 800 y 2600, indicando si es el recomendado, más difícil o más fácil.
+- RF-SIM-04: El sistema debe calcular el rating de cada problema a partir del nivel elegido según el formato: Rápida (−200, 0, +200), Normal (−200, 0, +100, +300) y Div. 2 (−400, −200, 0, +100, +200, +400).
+- RF-SIM-05: El sistema debe permitir elegir como tema "Mixto" o uno o más de los siguientes: búsqueda binaria, grafos, DP, greedy, matemática, strings, estructuras de datos y teoría de números. "Mixto" no se combina con otros temas y se aplica cuando no hay ninguno elegido.
+- RF-SIM-06: El sistema debe permitir mostrar u ocultar el rating de los problemas.
+- RF-SIM-07: El sistema debe mostrar, antes de crear el contest, la letra y el rating de cada problema.
+
+##### Contest
+
+- RF-SIM-08: El sistema debe seleccionar problemas de Codeforces con el rating y los temas elegidos que el estudiante no haya intentado antes.
+- RF-SIM-09: El sistema debe mostrar los problemas del contest sin sus etiquetas (tags), con su nombre, su rating (si está visible) y el enlace a Codeforces.
+- RF-SIM-10: El sistema debe permitir cambiar un problema por otro del mismo rating antes de iniciar el contest.
+- RF-SIM-11: El sistema debe esperar 15 segundos antes de iniciar el contest y permitir cancelar el inicio durante ese tiempo.
+- RF-SIM-12: El sistema debe mostrar el tiempo restante del contest.
+- RF-SIM-13: El sistema debe permitir verificar en Codeforces los envíos del estudiante, con una espera de 30 segundos entre verificaciones, e indicar cuándo fue la última verificación.
+- RF-SIM-14: El sistema debe mostrar un marcador que indique, por problema, si fue resuelto, la cantidad de intentos fallidos y el tiempo del AC.
+- RF-SIM-15: El sistema debe terminar el contest cuando se acabe el tiempo o cuando el estudiante decida terminarlo.
+
+##### Resultados
+
+- RF-SIM-16: El sistema debe mostrar al terminar el contest la cantidad de problemas resueltos sobre el total.
+- RF-SIM-17: El sistema debe registrar en el Cuaderno los problemas no resueltos para hacer upsolving.
+- RF-SIM-18: El sistema debe guardar los resultados de la simulación para Estadísticas (RF-EST-13).
+- RF-SIM-19: El sistema debe permitir crear otra simulación al terminar el contest.
+
 #### Duelo
 
 ##### Sala
