@@ -6,34 +6,35 @@
 
 #### Entrar
 
-- RF-ENT-01: El sistema debe permitir iniciar sesion con correo o handle de Codeforces y Contrasena
-- RF-ENT-02: El sistema debe permitir recibir la solicitud de recuperacion de contrasena con su correo
-- RF-ENT-03: El sistema debe notificar al profesor/admin sobre la solicitud de recuperacion de contrasena de una cuenta verificada
-- RF-ENT-04: El sistema debe verificar que la solicitud de recuperacion de contrasena es de un usuario existente
+- RF-ENT-01: El sistema debe permitir iniciar sesión con el correo o el handle de Codeforces y la contraseña.
+- RF-ENT-02: El sistema debe permitir solicitar la recuperación de la contraseña con el correo de la cuenta.
+- RF-ENT-03: El sistema debe notificar al profesor o administrador sobre la solicitud de recuperación de contraseña de una cuenta verificada.
+- RF-ENT-04: El sistema debe verificar que la solicitud de recuperación de contraseña corresponda a un usuario existente.
 
 #### Crea tu cuenta
 
-- RF-REG-01: El sistema debe permitir crear una cuenta con correo, nombre, apellido y contrasena
-- RF-REG-02: El sistema debe validar que la contrasena contenga al menos 8 caracteres
-- RF-REG-03: El sistema debe verificar que el correo sea unico
-- RF-REG-04: El sistema debe validar que los campos del formulario de registro no esten vacios
-- RF-REG-05: El sistema debe registrar el handle de codeforces y relacionarlo a una cuenta recientemente creada
-- RF-REG-06: El sistema debe validar que exista el handle de codeforces
-- RF-REG-07: El sistema debe validar si el handle de codeforces ya esta ligado a otra cuenta
-- RF-REG-08: El sistema debe notificar que el handle de codeforces colocado existe y se encuentra disponible
-- RF-REG-09: El sistema debe crear un token para validar la cuenta de codeforces en un tiempo de maximo de 5 minutos
-- RF-REG-10: El sistema debe ser capaz de detectar que el problema de codeforces presente un "Compilation error" en el intervalo de tiempo dado para dar validez al token de creacion
-- RF-REG-11: El sistema debe obtener los datos de rating y rango, problemas resueltos, historial de contests y preparar temas
-- RF-REG-12: El sistema debe crear la cuenta como beginner por defecto, y debe permitir el cambio manual a junior o senior
+- RF-REG-01: El sistema debe permitir crear una cuenta con correo, nombre, apellido y contraseña.
+- RF-REG-02: El sistema debe validar que la contraseña tenga al menos 8 caracteres.
+- RF-REG-03: El sistema debe verificar que el correo no esté registrado en otra cuenta.
+- RF-REG-04: El sistema debe validar que los campos del formulario de registro no estén vacíos.
+- RF-REG-05: El sistema debe registrar el handle de Codeforces y vincularlo a la cuenta recién creada.
+- RF-REG-06: El sistema debe validar que el handle de Codeforces exista.
+- RF-REG-07: El sistema debe validar que el handle de Codeforces no esté vinculado a otra cuenta.
+- RF-REG-08: El sistema debe notificar al usuario cuando el handle de Codeforces ingresado exista y esté disponible.
+- RF-REG-09: El sistema debe generar un token para validar la propiedad de la cuenta de Codeforces, con una validez máxima de 5 minutos.
+- RF-REG-10: El sistema debe detectar un envío con veredicto "Compilation error" en el problema de Codeforces indicado, dentro del tiempo de validez del token, para validar la cuenta.
+- RF-REG-11: El sistema debe obtener de Codeforces el rating, el rango, los problemas resueltos y el historial de contests del usuario, y preparar sus temas.
+- RF-REG-12: El sistema debe crear la cuenta con el nivel beginner por defecto y permitir cambiarlo manualmente a junior o senior.
+- RF-REG-13: El sistema debe validar que el correo tenga un formato válido (usuario@dominio.extensión).
 
 #### Guía y Práctica
 
-- RF-GUI-01: El sistema debe dividir los temas en los 3 niveles del grupo (beginner, junior y senior)
-- RF-GUI-02: El sistema debe dividir los temas en subtemas
-- RF-GUI-03: El sistema debe validar si un usuario ha completado manualmente un problema esencial y verificar la proporcion completada personal
-- RF-GUI-04: El sistema debe verificar los estados de los problemas de los subtemas de codeforces
-- RF-GUI-05: El sistema debe validar si un usuario ha completado manualmente un problema extra
-- RF-GUI-06: El sistema debe guardar links de recursos relacionados con el subtema
+- RF-GUI-01: El sistema debe dividir los temas en los 3 niveles del grupo (beginner, junior y senior).
+- RF-GUI-02: El sistema debe dividir cada tema en subtemas.
+- RF-GUI-03: El sistema debe registrar los problemas esenciales que el usuario marque manualmente como completados y calcular la proporción de esenciales que ha completado.
+- RF-GUI-04: El sistema debe verificar en Codeforces el estado de los problemas de cada subtema.
+- RF-GUI-05: El sistema debe registrar los problemas extra que el usuario marque manualmente como completados.
+- RF-GUI-06: El sistema debe guardar enlaces a recursos relacionados con cada subtema.
 
 #### Problema del día
 
@@ -120,30 +121,30 @@
 
 #### Estadísticas
 
-- RF-EST-01: El sistema debe calcular los días con soluciones, cantidad de problemas resueltos y subtemas trabajados en intervalo de 7 días, mes actual y total
-- RF-EST-02: El sistema debe calcular la cantidad máxima y mínima de problemas resueltos en un intervalo de 20 semanas, además de calcular la cantidad de problemas de cada día.
-- RF-EST-03: El sistema debe calcular la cantidad de problemas resueltos por mes
-- RF-EST-04: El sistema debe calcular la cantidad de problemas resueltos por subtema de los 3 niveles de estudio (beginner, junior, y senior)
+- RF-EST-01: El sistema debe calcular los días con resoluciones, la cantidad de problemas resueltos y los subtemas trabajados en los últimos 7 días, en el mes actual y en total.
+- RF-EST-02: El sistema debe calcular la cantidad máxima y mínima de problemas resueltos en las últimas 20 semanas, además de la cantidad de problemas resueltos cada día.
+- RF-EST-03: El sistema debe calcular la cantidad de problemas resueltos por mes.
+- RF-EST-04: El sistema debe calcular la cantidad de problemas resueltos por subtema en los 3 niveles de estudio (beginner, junior y senior).
 - RF-EST-05: El sistema debe calcular la cantidad de problemas verificados resueltos por subtema.
-- RF-EST-06: El sistema debe calcular el total de problemas verificados de cada nivel
-- RF-EST-07: El sistema debe calcular el total de problemas del día resueltos por mes, junto a la racha del usuario y su mejor racha.
-- RF-EST-08: El sistema debe calcular la cantidad de duelos en sus 3 posibles resultados (Victorias, Empates, Derrotas)
-- RF-EST-09: El sistema debe calcular el performance de las simulaciones según la categoría
-- RF-EST-10: El sistema debe calcular el promedio del performance de las 10 ultimas simulaciones según la categoría
-- RF-EST-11: El sistema debe calcular el maximo de performance de las simulaciones según la categoría
-- RF-EST-12: El sistema debe categorizar el performance según la categoría (Todos, rápida, normal y div. 2)
-- RF-EST-13: El sistema debe guardar la fecha, formato, nivel, cantidad de problemas resueltos, tiempo y performance de cada simulación
+- RF-EST-06: El sistema debe calcular, para cada nivel, la cantidad de problemas verificados resueltos y el total de problemas verificados.
+- RF-EST-07: El sistema debe calcular la cantidad de problemas del día resueltos por mes, junto con la racha actual y la mejor racha del usuario.
+- RF-EST-08: El sistema debe calcular la cantidad de duelos según su resultado (victorias, empates y derrotas).
+- RF-EST-09: El sistema debe calcular la performance de las simulaciones según el formato.
+- RF-EST-10: El sistema debe calcular el promedio de performance de las 10 últimas simulaciones según el formato.
+- RF-EST-11: El sistema debe calcular la performance máxima de las simulaciones según el formato.
+- RF-EST-12: El sistema debe permitir filtrar la performance por formato (todos, rápida, normal y Div. 2).
+- RF-EST-13: El sistema debe guardar la fecha, el formato, el nivel, la cantidad de problemas resueltos, el tiempo y la performance de cada simulación.
 
 #### Ranking
 
-- RF-RAN-01: El sistema debe clasificar a los usuario por orden según la cantidad de problemas y días activos (días en los que inició sesión en la plataforma) durante un rango de inicio y final (ciclos de universidad).
-- RF-RAN-02: El sistema debe comparar el cambio de la posición del miembro con la anterior semana.
-- RF-RAN-03: El sistema debe clasificar de manera generar y por nivel.
+- RF-RAN-01: El sistema debe ordenar a los miembros según la cantidad de problemas resueltos y de días activos (días en los que iniciaron sesión en la plataforma) durante el ciclo universitario, entre su fecha de inicio y su fecha de fin.
+- RF-RAN-02: El sistema debe comparar la posición de cada miembro con la de la semana anterior.
+- RF-RAN-03: El sistema debe generar un ranking general y uno por nivel.
 
 #### Logros
 
-- RF-LOG-01: El sistema debe permitir la asignación de logros de manera manual.
-- RF-LOG-02: El sistema debe conectar con Codeforces para la verificación de logros específicos.
+- RF-LOG-01: El sistema debe permitir asignar logros de manera manual.
+- RF-LOG-02: El sistema debe verificar con Codeforces los logros que dependen de la actividad del usuario en Codeforces.
 - RF-LOG-03: El sistema debe clasificar los logros en obtenidos y pendientes.
 
 #### Perfil
@@ -200,13 +201,13 @@
 
 #### Cuaderno
 
-- RF-CUA-01: El sistema debe permitir el registro de problemas con los datos del nombre, juez, link, rating, fecha, temas, resultado (Solo, Pista, Editorial, No salió), Tiempo, Interpretación del enunciado, señal de la solución, idea para resolver el problema y los problemas que se cometieron junto a un comentario.
+- RF-CUA-01: El sistema debe permitir registrar problemas con nombre, juez, enlace, rating, fecha, temas, resultado (Solo, Pista, Editorial o No salió), tiempo, interpretación del enunciado, señal de la solución, idea para resolverlo, errores cometidos y un comentario.
 - RF-CUA-02: El sistema debe programar repasos de los problemas registrados.
 - RF-CUA-03: El sistema debe mostrar los repasos programados para el día actual, los atrasados, los realizados durante la semana, los que se realizarán los próximos 7 días y más adelante.
-- RF-CUA-04: El sistema debe permitir exportar una copia de seguridad con la información del nombre de la app, la versión, la fecha de exportación, y los datos de cada uno de los problemas registrados.
-- RF-CUA-05: El sistema debe permitir importar una copia de seguridad con la informacion del nombre de la app, la versión, la fecha de exportación, y los datos de cada uno de los problemas registrados.
-- RF-CUA-06: El sistema debe permitir la exportación de un problema registrado.
-- RF-CUA-07: El sistema debe permitir la eliminación de un problema registrado.
+- RF-CUA-04: El sistema debe permitir exportar una copia de seguridad con el nombre de la app, la versión, la fecha de exportación y los datos de cada problema registrado.
+- RF-CUA-05: El sistema debe permitir importar una copia de seguridad con el nombre de la app, la versión, la fecha de exportación y los datos de cada problema registrado.
+- RF-CUA-06: El sistema debe permitir exportar un problema registrado.
+- RF-CUA-07: El sistema debe permitir eliminar un problema registrado.
 - RF-CUA-08: El sistema debe permitir editar la ficha de un problema registrado.
 
 #### Anuncios
