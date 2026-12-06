@@ -35,6 +35,27 @@
 - RF-GUI-05: El sistema debe validar si un usuario ha completado manualmente un problema extra
 - RF-GUI-06: El sistema debe guardar links de recursos relacionados con el subtema
 
+#### Problema del día
+
+- RF-DIA-01: El sistema debe mostrar al estudiante el problema del día de su nivel (beginner, junior o senior), con la fecha, el nombre del problema y el enlace para resolverlo en Codeforces.
+- RF-DIA-02: El sistema debe cambiar el problema del día a medianoche y mostrar el tiempo que falta para el siguiente.
+- RF-DIA-03: El sistema debe verificar automáticamente en Codeforces si el estudiante obtuvo AC en el problema del día antes de la medianoche.
+- RF-DIA-04: El sistema debe calcular la racha actual, la mejor racha y el total de problemas del día resueltos por el estudiante.
+- RF-DIA-05: El sistema debe mostrar las últimas 20 semanas, en semanas de lunes a domingo, indicando por cada día si el estudiante resolvió el problema del día y destacando el día actual.
+- RF-DIA-06: El sistema debe mostrar los problemas de días anteriores con la fecha, el nombre, si fue resuelto y, si lo fue, el tema del problema.
+
+#### Roadmap
+
+- RF-ROA-01: El sistema debe permitir al estudiante armar un único roadmap con temas del catálogo de Guía de cualquier nivel.
+- RF-ROA-02: El sistema debe permitir agregar y quitar temas del roadmap.
+- RF-ROA-03: El sistema debe sugerir hasta 5 temas sin terminar del primer nivel que el estudiante aún no completa en Guía, y permitir empezar el roadmap con ellos.
+- RF-ROA-04: El sistema debe ordenar los temas del roadmap según el orden del catálogo de Guía, de beginner a senior.
+- RF-ROA-05: El sistema debe calcular el avance de cada tema como los problemas esenciales completados (RF-GUI-03) sobre el total de esenciales de sus subtemas, y considerar terminado el tema cuando estén todos completados.
+- RF-ROA-06: El sistema debe indicar el tema en curso (el primero sin terminar) con su siguiente subtema y su avance, y permitir continuar directamente en ese subtema.
+- RF-ROA-07: El sistema debe mostrar los temas del roadmap con su nivel, cantidad de subtemas, avance y estado (terminado, en curso o pendiente), junto con la cantidad de temas terminados sobre el total.
+- RF-ROA-08: El sistema debe representar con una bandera cada tema terminado y el tema en curso.
+- RF-ROA-09: El sistema debe indicar cuando el estudiante haya terminado todos los temas de su roadmap y permitir agregar más.
+
 #### Simulación
 
 ##### Configuración
@@ -109,9 +130,9 @@
 - RF-EST-08: El sistema debe calcular la cantidad de duelos en sus 3 posibles resultados (Victorias, Empates, Derrotas)
 - RF-EST-09: El sistema debe calcular el performance de las simulaciones según la categoría
 - RF-EST-10: El sistema debe calcular el promedio del performance de las 10 ultimas simulaciones según la categoría
-- RF-EST-11: El sistema debe calcular el maximo de performance de las soluciones según la categoría
+- RF-EST-11: El sistema debe calcular el maximo de performance de las simulaciones según la categoría
 - RF-EST-12: El sistema debe categorizar el performance según la categoría (Todos, rápida, normal y div. 2)
-- RF-EST-13: El sistema debe guardar la fecha, formato, nivel, cantidad de problemas resueltos, tiempo y performance de cada solución
+- RF-EST-13: El sistema debe guardar la fecha, formato, nivel, cantidad de problemas resueltos, tiempo y performance de cada simulación
 
 #### Ranking
 
