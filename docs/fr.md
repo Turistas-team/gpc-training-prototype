@@ -10,6 +10,8 @@
 - RF-ENT-02: El sistema debe permitir solicitar la recuperación de la contraseña con el correo de la cuenta.
 - RF-ENT-03: El sistema debe notificar al profesor o administrador sobre la solicitud de recuperación de contraseña de una cuenta verificada.
 - RF-ENT-04: El sistema debe verificar que la solicitud de recuperación de contraseña corresponda a un usuario existente.
+- RF-ENT-05: El sistema debe permitir cerrar sesión.
+- RF-ENT-06: El sistema debe restringir el acceso a la plataforma a usuarios con sesión iniciada; sin sesión solo debe mostrar las pantallas de inicio de sesión y registro.
 
 #### Crea tu cuenta
 
@@ -26,6 +28,8 @@
 - RF-REG-11: El sistema debe obtener de Codeforces el rating, el rango, los problemas resueltos y el historial de contests del usuario, y preparar sus temas.
 - RF-REG-12: El sistema debe crear la cuenta con el nivel beginner por defecto y permitir cambiarlo manualmente a junior o senior.
 - RF-REG-13: El sistema debe validar que el correo tenga un formato válido (usuario@dominio.extensión).
+- RF-REG-14: El sistema debe permitir solicitar otro problema de verificación, con un nuevo token, cuando venza el tiempo del token anterior.
+- RF-REG-15: El sistema debe permitir cambiar el handle de Codeforces ingresado antes de validar la cuenta.
 
 #### Guía y Práctica
 
@@ -35,6 +39,9 @@
 - RF-GUI-04: El sistema debe verificar en Codeforces el estado de los problemas de cada subtema.
 - RF-GUI-05: El sistema debe registrar los problemas extra que el usuario marque manualmente como completados.
 - RF-GUI-06: El sistema debe guardar enlaces a recursos relacionados con cada subtema.
+- RF-GUI-07: El sistema debe mostrar el avance de cada tema como problemas resueltos sobre el total, junto con su cantidad de subtemas.
+- RF-GUI-08: El sistema debe mostrar la descripción de cada subtema.
+- RF-GUI-09: El sistema debe mostrar en cada problema esencial y extra su nombre, plataforma, rating (si tiene) y enlace.
 
 #### Problema del día
 
@@ -134,6 +141,8 @@
 - RF-EST-11: El sistema debe calcular la performance máxima de las simulaciones según el formato.
 - RF-EST-12: El sistema debe permitir filtrar la performance por formato (todos, rápida, normal y Div. 2).
 - RF-EST-13: El sistema debe guardar la fecha, el formato, el nivel, la cantidad de problemas resueltos, el tiempo y la performance de cada simulación.
+- RF-EST-14: El sistema debe calcular la cantidad de rondas ganadas sobre el total de rondas jugadas en duelos.
+- RF-EST-15: El sistema debe permitir ver el historial de duelos desde Estadísticas (RF-DUE-19) y retar de nuevo a un rival (RF-DUE-20).
 
 #### Ranking
 
@@ -146,6 +155,8 @@
 - RF-LOG-01: El sistema debe permitir asignar logros de manera manual.
 - RF-LOG-02: El sistema debe verificar con Codeforces los logros que dependen de la actividad del usuario en Codeforces.
 - RF-LOG-03: El sistema debe clasificar los logros en obtenidos y pendientes.
+- RF-LOG-04: El sistema debe otorgar automáticamente los logros que dependen de la actividad en la plataforma (duelos, simulaciones, problema del día, niveles de Guía y ranking).
+- RF-LOG-05: El sistema debe mostrar la cantidad de logros obtenidos sobre el total.
 
 #### Perfil
 
@@ -202,13 +213,23 @@
 #### Cuaderno
 
 - RF-CUA-01: El sistema debe permitir registrar problemas con nombre, juez, enlace, rating, fecha, temas, resultado (Solo, Pista, Editorial o No salió), tiempo, interpretación del enunciado, señal de la solución, idea para resolverlo, errores cometidos y un comentario.
-- RF-CUA-02: El sistema debe programar repasos de los problemas registrados.
+- RF-CUA-02: El sistema debe programar tres repasos por cada problema registrado, contados desde su fecha de registro: al día siguiente (reescribirlo de memoria), a los 7 días (explicarlo) y a los 30 días (resolverlo de cero).
 - RF-CUA-03: El sistema debe mostrar los repasos programados para el día actual, los atrasados, los realizados durante la semana, los que se realizarán los próximos 7 días y más adelante.
 - RF-CUA-04: El sistema debe permitir exportar una copia de seguridad con el nombre de la app, la versión, la fecha de exportación y los datos de cada problema registrado.
 - RF-CUA-05: El sistema debe permitir importar una copia de seguridad con el nombre de la app, la versión, la fecha de exportación y los datos de cada problema registrado.
-- RF-CUA-06: El sistema debe permitir exportar un problema registrado.
+- RF-CUA-06: El sistema debe permitir exportar un problema registrado en formato Markdown.
 - RF-CUA-07: El sistema debe permitir eliminar un problema registrado.
 - RF-CUA-08: El sistema debe permitir editar la ficha de un problema registrado.
+- RF-CUA-09: El sistema debe permitir marcar o desmarcar un repaso como hecho.
+- RF-CUA-10: El sistema debe mostrar un índice de los problemas registrados agrupados por tema, y agrupar en "Sin tema" los que no tengan.
+- RF-CUA-11: El sistema debe mostrar en Training la cantidad de repasos programados para hoy y atrasados.
+- RF-CUA-12: El sistema debe validar que el nombre del problema no esté vacío al registrarlo o editarlo.
+- RF-CUA-13: El sistema debe conservar la fecha de registro y los repasos marcados al editar un problema registrado.
+- RF-CUA-14: El sistema debe guardar automáticamente como borrador lo que se escribe en el formulario y permitir recuperarlo o descartarlo.
+- RF-CUA-15: El sistema debe validar el archivo de la copia de seguridad antes de importarlo y mostrar cuántos problemas son nuevos, iguales, con cambios o inválidos.
+- RF-CUA-16: El sistema debe permitir combinar la copia de seguridad con el cuaderno: agregar los problemas nuevos, omitir los iguales, conservar la versión editada más recientemente de los que tienen cambios y mantener los repasos marcados en cualquiera de las dos versiones.
+- RF-CUA-17: El sistema debe permitir reemplazar todo el cuaderno con la copia de seguridad, previa confirmación, y deshacer el reemplazo.
+- RF-CUA-18: El sistema debe permitir deshacer la eliminación de un problema registrado.
 
 #### Anuncios
 
