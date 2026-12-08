@@ -153,7 +153,7 @@
 
 #### Ranking
 
-- RF-RAN-01: El sistema debe ordenar a los miembros según la cantidad de problemas resueltos y de días activos (días en los que iniciaron sesión en la plataforma) durante el ciclo actual (RF-CIC-01).
+- RF-RAN-01: El sistema debe ordenar a los miembros según la cantidad de problemas resueltos y de días activos (días en los que usaron la plataforma con su sesión) durante el ciclo actual (RF-CIC-01).
 - RF-RAN-02: El sistema debe comparar la posición de cada miembro con la de la semana anterior y, en la primera semana de un ciclo, indicar que aún no hay una semana anterior con la cual comparar.
 - RF-RAN-03: El sistema debe generar un ranking general y uno por nivel.
 - RF-RAN-04: El sistema debe mostrar el ciclo actual con su tipo y los días que faltan para que termine o, si no tiene fecha de fin o ya pasó sin un ciclo siguiente, indicar que sigue vigente hasta que empiece el próximo.
@@ -185,7 +185,7 @@
 
 ##### En el club
 
-- RF-PER-09: El sistema debe calcular, para el ciclo actual, los problemas resueltos, los días activos (días en los que inició sesión en la plataforma), la racha actual de días con al menos un problema resuelto, la mejor racha y la mejor performance en simulaciones con su formato y fecha.
+- RF-PER-09: El sistema debe calcular, para el ciclo actual, los problemas resueltos, los días activos (días en los que usó la plataforma con su sesión), la racha actual de días con al menos un problema resuelto, la mejor racha y la mejor performance en simulaciones con su formato y fecha.
 - RF-PER-10: El sistema debe mostrar la actividad de las últimas 20 semanas (RF-EST-02), considerando solo resoluciones verificadas, junto con la cantidad de días activos del mes actual.
 - RF-PER-11: El sistema debe mostrar la cantidad de problemas resueltos por mes durante el ciclo actual (RF-EST-03).
 - RF-PER-12: El sistema debe mostrar el avance del miembro en el catálogo de Guía como problemas verificados resueltos sobre el total de cada nivel (RF-EST-06).
@@ -250,11 +250,12 @@
 - RF-ANU-04: El sistema debe registrar como vistos los anuncios cuando el estudiante los abra.
 - RF-ANU-05: El sistema debe mostrar al estudiante, junto con los anuncios, un aviso por cada logro que el profesor le entregue a mano, con el nombre del logro y el mensaje del profesor si lo escribió.
 - RF-ANU-06: El sistema debe contar el aviso de un logro como nuevo (RF-ANU-02) hasta que el estudiante lo abra, y quitarlo después de abrirlo o cuando el profesor le quite el logro.
-- RF-ANU-07: El sistema debe mostrar al estudiante promovido, al empezar el ciclo, un aviso junto con los anuncios con su nuevo nivel, que cuenta como nuevo hasta que lo abra y luego se quita.
+- RF-ANU-07: El sistema debe mostrar al estudiante, cuando lo promuevan al empezar un ciclo o un profesor le cambie el nivel, un aviso junto con los anuncios con su nuevo nivel, que cuenta como nuevo hasta que lo abra y luego se quita.
 
 #### General
 
 - RF-GEN-01: El sistema debe determinar el rango de Codeforces a partir del rating (Newbie < 1200, Pupil 1200-1399, Specialist 1400-1599, Expert 1600-1899, Candidate Master 1900-2099, Master 2100-2399, Grandmaster >= 2400) y mostrarlo con su color.
+- RF-GEN-02: El sistema debe calcular todas las fechas y horas (medianoche del problema del día, días activos, rachas, semanas, ciclos y anuncios) en hora de Perú (UTC−5), incluidas las de los envíos obtenidos de Codeforces.
 
 ## Secciones del profesor
 
@@ -279,7 +280,7 @@
 - RF-MIE-02: El sistema debe permitir al profesor aceptar una cuenta pendiente asignándole un nivel (beginner, junior o senior).
 - RF-MIE-03: El sistema debe permitir al profesor, al aceptar una cuenta, elegir como fecha de ingreso la fecha de aceptación o ingresar otra fecha.
 - RF-MIE-04: El sistema debe permitir al profesor rechazar una cuenta pendiente, eliminándola y dejando libres su correo y su handle para un nuevo registro.
-- RF-MIE-05: El sistema debe permitir al profesor cambiar el nivel y corregir la fecha de ingreso de un miembro.
+- RF-MIE-05: El sistema debe permitir al profesor cambiar el nivel, con aviso al miembro (RF-ANU-07), y corregir la fecha de ingreso de un miembro.
 - RF-MIE-06: El sistema debe mostrar al profesor las solicitudes de recuperación de contraseña pendientes con el nombre, correo y handle del miembro y la fecha de la solicitud.
 - RF-MIE-07: El sistema debe permitir al profesor generar una contraseña temporal para el miembro que solicitó la recuperación, que caduca a las 24 horas si no se usa.
 - RF-MIE-08: El sistema debe mostrar al profesor la lista de miembros aceptados con su nombre, handle, nivel, fecha de ingreso y estado (activo o desactivado).
@@ -312,10 +313,10 @@
 - RF-ACT-02: El sistema debe permitir elegir el período: semana (de lunes a domingo), mes, ciclo (actual o anteriores, según RF-CIC-01) o general (desde que empezó el grupo).
 - RF-ACT-03: El sistema debe permitir navegar a los períodos anteriores y volver hasta el actual, excepto en el período general.
 - RF-ACT-04: El sistema debe calcular para el período la cantidad de miembros que resolvieron al menos un problema sobre el total, la cantidad de problemas resueltos y su diferencia con el período anterior, la cantidad de miembros que participaron en al menos un contest de Codeforces y la cantidad de logros desbloqueados entre todos los miembros.
-- RF-ACT-05: El sistema debe destacar a los miembros con más problemas resueltos, mayor subida de rating y racha más larga de días con al menos un problema resuelto en el período, y al que llegó a un nuevo rango o, si ninguno lo hizo, al de mejor rating, con enlace a su perfil.
+- RF-ACT-05: El sistema debe destacar a los miembros con más problemas resueltos, mayor subida de rating y racha más larga de días con al menos un problema resuelto en el período, y al que llegó a un nuevo rango o, si ninguno lo hizo, al de mejor rating, con enlace a su perfil si su cuenta sigue activa.
 - RF-ACT-06: El sistema debe listar a los miembros que participaron en contests de Codeforces en el período con la cantidad de contests y el cambio de rating, ordenados por cantidad de contests y luego por cambio de rating, mostrando los 7 primeros y la cantidad restante.
 - RF-ACT-07: El sistema debe calcular el avance del grupo en cada tema como el promedio del avance (RF-GUI-07) de los miembros del nivel del tema, y mostrar en la vista general los 3 primeros temas de cada nivel.
-- RF-ACT-08: El sistema debe mostrar una tabla de miembros con su handle, nivel, rating, problemas resueltos y contests en el período, tema del último problema de Guía trabajado y fecha del último inicio de sesión, ordenada por problemas resueltos y luego por rating, con enlace a su perfil.
+- RF-ACT-08: El sistema debe mostrar una tabla de miembros con su handle, nivel, rating, problemas resueltos y contests en el período, tema del último problema de Guía trabajado y fecha del último día en que usó la plataforma, ordenada por problemas resueltos y luego por rating, con enlace a su perfil si su cuenta sigue activa.
 - RF-ACT-09: El sistema debe permitir buscar miembros por handle en la tabla de miembros.
 - RF-ACT-10: El sistema debe permitir exportar la tabla de miembros, con la búsqueda aplicada, en formato CSV con el handle, nivel, rating, problemas resueltos, contests, cambio de rating, tema actual, última actividad y período.
 - RF-ACT-11: El sistema debe mostrar la actividad de un período pasado, incluidos los ciclos anteriores, con los miembros que estaban activos y el nivel que tenían en ese período, aunque hoy estén desactivados.
