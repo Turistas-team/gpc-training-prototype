@@ -128,6 +128,7 @@ En los juegos, ambas ideas funcionan igual:
 - se actualizan antes de elegir los problemas, para no elegir uno que acaban de resolver;
 - cada verificación es una llamada, con 30 segundos de espera entre verificaciones;
 - se usa la **hora del envío en Codeforces**, no la hora del clic. En Duelo gana la ronda quien envió primero el AC, por eso al verificar a un jugador también se revisa al rival. En Simulación, el tiempo del AC es la hora del envío menos la hora de inicio.
+- si Codeforces deja de responder durante un duelo, el temporizador de la ronda se pausa hasta que vuelva, y ambos jugadores lo ven. En Simulación el reloj sigue corriendo, porque al volver Codeforces los envíos se cuentan por su hora y no se pierde nada.
 
 ### Diferencias
 
@@ -151,7 +152,3 @@ La debilidad de la Idea 1 es el **ranking**: es el centro de la plataforma, mues
 - de la Idea 2, una sincronización ligera en segundo plano para que el ranking, la Actividad del grupo y los logros estén listos sin que nadie tenga que abrirlos.
 
 Con eso, la información de Codeforces tendría a lo sumo **~1 minuto** de antigüedad para quien está usando la plataforma, **15 minutos** para los inactivos, y se actualizaría **al instante** al abrir un perfil o una comparación.
-
-### Por decidir
-
-- Si Codeforces deja de responder durante un duelo, ¿se pausa el temporizador de la ronda hasta que vuelva?

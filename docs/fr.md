@@ -132,6 +132,7 @@
 - RF-DUE-19: El sistema debe mostrar el historial de duelos del estudiante con el total de victorias, derrotas y empates y, por cada duelo, el rival (foto, handle, rango y rating), resultado, marcador, cantidad de problemas, rango de rating y fecha.
 - RF-DUE-20: El sistema debe permitir retar de nuevo a un rival del historial, creando una sala con la misma cantidad de problemas y el mismo rango de rating.
 - RF-DUE-21: El sistema debe contar los problemas resueltos en un duelo para el ranking del ciclo como cualquier otro problema resuelto, sin considerar el resultado del duelo.
+- RF-DUE-22: El sistema debe pausar el temporizador de la ronda mientras Codeforces no responda (RNF-ICF-15), indicarlo a ambos jugadores y reanudarlo cuando vuelva a responder.
 
 #### Estadísticas
 
