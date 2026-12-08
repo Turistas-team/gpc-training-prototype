@@ -8,10 +8,12 @@
 
 - RF-ENT-01: El sistema debe permitir iniciar sesión con el correo o el handle de Codeforces y la contraseña.
 - RF-ENT-02: El sistema debe permitir solicitar la recuperación de la contraseña con el correo de la cuenta.
-- RF-ENT-03: El sistema debe notificar al profesor o administrador sobre la solicitud de recuperación de contraseña de una cuenta verificada.
+- RF-ENT-03: El sistema debe notificar al profesor sobre la solicitud de recuperación de contraseña de una cuenta verificada.
 - RF-ENT-04: El sistema debe verificar que la solicitud de recuperación de contraseña corresponda a un usuario existente.
 - RF-ENT-05: El sistema debe permitir cerrar sesión.
 - RF-ENT-06: El sistema debe restringir el acceso a la plataforma a usuarios con sesión iniciada; sin sesión solo debe mostrar las pantallas de inicio de sesión y registro.
+- RF-ENT-07: El sistema debe impedir el inicio de sesión de una cuenta pendiente de aceptación e indicar que espera la aceptación del profesor.
+- RF-ENT-08: El sistema debe pedir al usuario que cambie la contraseña temporal (RF-MIE-07) al iniciar sesión con ella.
 
 #### Crea tu cuenta
 
@@ -26,10 +28,11 @@
 - RF-REG-09: El sistema debe generar un token para validar la propiedad de la cuenta de Codeforces, con una validez máxima de 5 minutos.
 - RF-REG-10: El sistema debe detectar un envío con veredicto "Compilation error" en el problema de Codeforces indicado, dentro del tiempo de validez del token, para validar la cuenta.
 - RF-REG-11: El sistema debe obtener de Codeforces el rating, el rango, los problemas resueltos y el historial de contests del usuario, y preparar sus temas.
-- RF-REG-12: El sistema debe crear la cuenta con el nivel beginner por defecto y permitir cambiarlo manualmente a junior o senior.
+- RF-REG-12: El sistema debe dejar la cuenta pendiente de aceptación por el profesor (RF-MIE-02) una vez validada la cuenta de Codeforces.
 - RF-REG-13: El sistema debe validar que el correo tenga un formato válido (usuario@dominio.extensión).
 - RF-REG-14: El sistema debe permitir solicitar otro problema de verificación, con un nuevo token, cuando venza el tiempo del token anterior.
 - RF-REG-15: El sistema debe permitir cambiar el handle de Codeforces ingresado antes de validar la cuenta.
+- RF-REG-16: El sistema debe informar al alumno, al terminar el registro, que su cuenta está pendiente de verificación por el profesor.
 
 #### Guía y Práctica
 
@@ -152,7 +155,7 @@
 
 #### Logros
 
-- RF-LOG-01: El sistema debe permitir asignar logros de manera manual.
+- RF-LOG-01: El sistema debe otorgar al estudiante los logros que el profesor le entregue a mano (RF-GLO-09).
 - RF-LOG-02: El sistema debe verificar con Codeforces los logros que dependen de la actividad del usuario en Codeforces.
 - RF-LOG-03: El sistema debe clasificar los logros en obtenidos y pendientes.
 - RF-LOG-04: El sistema debe otorgar automáticamente los logros que dependen de la actividad en la plataforma (duelos, simulaciones, problema del día, niveles de Guía y ranking).
@@ -168,7 +171,7 @@
 
 - RF-PER-04: El sistema debe mostrar la foto de perfil (o la inicial del handle si no tiene foto), el handle, el rango y el rating actual de Codeforces (RF-GEN-01) y el nivel del miembro en el GPC.
 - RF-PER-05: El sistema debe mostrar el puesto del miembro en el ranking de su nivel y en el ranking general del ciclo actual, según RF-RAN-01 y RF-RAN-03.
-- RF-PER-06: El sistema debe mostrar la fecha de ingreso del miembro al grupo de estudio, registrada por el profesor.
+- RF-PER-06: El sistema debe mostrar la fecha de ingreso del miembro al grupo de estudio, registrada por el profesor (RF-MIE-03).
 - RF-PER-07: El sistema debe permitir, desde el perfil de otro miembro, compararse con él y retarlo a duelo.
 - RF-PER-08: El sistema debe indicar, en el perfil propio, que es la vista que tienen los demás miembros, sin mostrar las opciones de comparar ni retar a duelo.
 
@@ -237,7 +240,95 @@
 - RF-ANU-02: El sistema debe indicar al estudiante la cantidad de anuncios nuevos que aún no ha visto.
 - RF-ANU-03: El sistema debe mostrar cada anuncio con su autor, fecha de publicación y mensaje, ordenados del más reciente al más antiguo, y marcar como nuevos los que el estudiante aún no ha visto.
 - RF-ANU-04: El sistema debe registrar como vistos los anuncios cuando el estudiante los abra.
+- RF-ANU-05: El sistema debe mostrar al estudiante, junto con los anuncios, un aviso por cada logro que el profesor le entregue a mano, con el nombre del logro y el mensaje del profesor si lo escribió.
 
 #### General
 
 - RF-GEN-01: El sistema debe determinar el rango de Codeforces a partir del rating (Newbie < 1200, Pupil 1200-1399, Specialist 1400-1599, Expert 1600-1899, Candidate Master 1900-2099, Master 2100-2399, Grandmaster >= 2400) y mostrarlo con su color.
+
+## Secciones del profesor
+
+### Pantallas
+
+#### Panel
+
+- RF-PAN-01: El sistema debe llevar al profesor al Panel al iniciar sesión.
+- RF-PAN-02: El sistema debe mostrar el Panel solo al profesor y llevar a Training a cualquier otro usuario que intente entrar.
+- RF-PAN-03: El sistema debe considerar al profesor como un miembro de nivel senior con acceso al Panel, con todas las funciones del estudiante.
+- RF-PAN-04: El sistema debe incluir al profesor en el ranking general y en el ranking senior, y excluirlo de la Actividad del grupo para que no influya en sus estadísticas.
+- RF-PAN-05: El sistema debe mostrar en la barra de navegación el nombre del profesor con el rol "Profesor", en lugar del handle y el rating.
+- RF-PAN-06: El sistema debe mostrar en el Panel los accesos a Miembros, Hacer un anuncio, Actividad del grupo, Contenido y Logros.
+
+#### Miembros
+
+- RF-MIE-01: El sistema debe mostrar al profesor las cuentas pendientes de aceptación con el nombre, apellido, correo, handle, rating y rango de Codeforces y la fecha de registro.
+- RF-MIE-02: El sistema debe permitir al profesor aceptar una cuenta pendiente asignándole un nivel (beginner, junior o senior).
+- RF-MIE-03: El sistema debe permitir al profesor, al aceptar una cuenta, elegir como fecha de ingreso la fecha de aceptación o ingresar otra fecha.
+- RF-MIE-04: El sistema debe permitir al profesor rechazar una cuenta pendiente, eliminándola y dejando libres su correo y su handle para un nuevo registro.
+- RF-MIE-05: El sistema debe permitir al profesor cambiar el nivel de un miembro.
+- RF-MIE-06: El sistema debe mostrar al profesor las solicitudes de recuperación de contraseña pendientes con el nombre, correo y handle del miembro y la fecha de la solicitud.
+- RF-MIE-07: El sistema debe permitir al profesor generar una contraseña temporal para el miembro que solicitó la recuperación.
+
+#### Actividad del grupo
+
+- RF-ACT-01: El sistema debe permitir filtrar la actividad del grupo por nivel (general, beginner, junior o senior).
+- RF-ACT-02: El sistema debe permitir elegir el período: semana (de lunes a domingo), mes, ciclo (I de enero a junio y II de julio a diciembre) o general (desde que empezó el grupo).
+- RF-ACT-03: El sistema debe permitir navegar a los períodos anteriores y volver hasta el actual, excepto en el período general.
+- RF-ACT-04: El sistema debe calcular para el período la cantidad de miembros que resolvieron al menos un problema sobre el total, la cantidad de problemas resueltos y su diferencia con el período anterior, la cantidad de miembros que participaron en al menos un contest de Codeforces y la cantidad de logros desbloqueados entre todos los miembros.
+- RF-ACT-05: El sistema debe destacar a los miembros con más problemas resueltos, mayor subida de rating y racha de días más larga en el período, y al que llegó a un nuevo rango o, si ninguno lo hizo, al de mejor rating, con enlace a su perfil.
+- RF-ACT-06: El sistema debe listar a los miembros que participaron en contests de Codeforces en el período con la cantidad de contests y el cambio de rating, ordenados por cantidad de contests y luego por cambio de rating, mostrando los 7 primeros y la cantidad restante.
+- RF-ACT-07: El sistema debe calcular el avance del grupo en cada tema como el promedio del avance (RF-GUI-07) de los miembros del nivel del tema, y mostrar en la vista general los 3 primeros temas de cada nivel.
+- RF-ACT-08: El sistema debe mostrar una tabla de miembros con su handle, nivel, rating, problemas resueltos y contests en el período, tema del último problema de Guía trabajado y fecha del último inicio de sesión, ordenada por problemas resueltos y luego por rating, con enlace a su perfil.
+- RF-ACT-09: El sistema debe permitir buscar miembros por handle en la tabla de miembros.
+- RF-ACT-10: El sistema debe permitir exportar la tabla de miembros, con la búsqueda aplicada, en formato CSV con el handle, nivel, rating, problemas resueltos, contests, cambio de rating, tema actual, última actividad y período.
+
+#### Contenido
+
+- RF-CON-01: El sistema debe permitir elegir un nivel y mostrar sus temas con la cantidad de subtemas, desplegando los subtemas de cada tema.
+- RF-CON-02: El sistema debe permitir agregar un tema a un nivel.
+- RF-CON-03: El sistema debe permitir agregar un subtema a un tema.
+- RF-CON-04: El sistema debe permitir eliminar un subtema.
+- RF-CON-05: El sistema debe permitir editar el nombre y la descripción de un subtema.
+- RF-CON-06: El sistema debe permitir agregar, editar y quitar recursos de un subtema con su tipo (artículo, blog, video o libro), título, fuente y enlace.
+- RF-CON-07: El sistema debe permitir agregar, editar y quitar problemas esenciales, problemas de Codeforces y problemas extra de un subtema con su plataforma (Codeforces, CSES, AtCoder, vjudge o SPOJ), nombre, enlace y rating opcional.
+- RF-CON-08: El sistema debe permitir reordenar los recursos y problemas dentro de cada sección, arrastrándolos o con el teclado.
+- RF-CON-09: El sistema debe completar, a partir del enlace ingresado, el tipo y la fuente del recurso o la plataforma y el nombre del problema, y obtener de Codeforces el nombre y el rating de sus problemas.
+- RF-CON-10: El sistema debe validar que el enlace empiece con http:// o https://, que el recurso tenga título, que el problema tenga nombre y que el rating esté entre 0 y 4000.
+- RF-CON-11: El sistema debe guardar automáticamente los cambios de un subtema como borrador, sin mostrarlos a los miembros, e indicar si el subtema está publicado o en borrador.
+- RF-CON-12: El sistema debe permitir publicar el borrador de un subtema para que lo vean los miembros, validando que tenga nombre.
+- RF-CON-13: El sistema debe permitir descartar el borrador de un subtema y volver a su versión publicada.
+- RF-CON-14: El sistema debe permitir ver un subtema publicado tal como lo ve el estudiante.
+
+#### Problema del día
+
+- RF-PDD-01: El sistema debe proponer al profesor, un día antes, una lista de problemas candidatos para el problema del día de cada nivel.
+- RF-PDD-02: El sistema debe permitir al profesor elegir de la lista el problema del día de cada nivel.
+- RF-PDD-03: El sistema debe publicar como problema del día el primer problema sugerido de un nivel cuando el profesor no haya elegido uno antes de la medianoche.
+
+#### Logros
+
+- RF-GLO-01: El sistema debe mostrar al profesor todos los logros con su ilustración, nombre, descripción, forma de obtención, si está activo, si falta programarlo y la cantidad de miembros que lo tienen sobre el total.
+- RF-GLO-02: El sistema debe permitir filtrar los logros por forma de obtención (todos, Codeforces, la página o el profesor), indicando la cantidad de cada una.
+- RF-GLO-03: El sistema debe permitir crear un logro.
+- RF-GLO-04: El sistema debe permitir editar la ilustración (elegida de un catálogo), el nombre, la descripción y la forma de obtención de un logro: automático con Codeforces, automático con la página o entregado por el profesor.
+- RF-GLO-05: El sistema debe validar que el nombre del logro no esté vacío.
+- RF-GLO-06: El sistema debe registrar, para los logros automáticos, la condición para programarlos y su estado en el código (falta programar o programado).
+- RF-GLO-07: El sistema debe permitir desactivar y activar un logro; los logros desactivados no se muestran en la página Logros de los miembros.
+- RF-GLO-08: El sistema debe mostrar los logros activos que entrega el profesor con la cantidad de miembros que los tienen, y permitir crear uno nuevo desde ahí.
+- RF-GLO-09: El sistema debe permitir entregar un logro a uno o varios miembros, buscándolos por handle, e indicar los que ya lo tienen con la fecha de entrega.
+- RF-GLO-10: El sistema debe permitir escribir un mensaje opcional para quienes reciben el logro.
+- RF-GLO-11: El sistema debe registrar la fecha de cada entrega y mostrar las últimas 8 entregas con el miembro, el logro y la fecha.
+- RF-GLO-12: El sistema debe permitir quitar a un miembro un logro entregado a mano.
+- RF-GLO-13: El sistema debe enviar un aviso al miembro cuando reciba un logro entregado a mano (RF-ANU-05).
+
+#### Anuncios
+
+- RF-GAN-01: El sistema debe permitir publicar un anuncio para todos los miembros o para uno o más niveles, e indicar a cuántos miembros llegará.
+- RF-GAN-02: El sistema debe validar que el anuncio tenga un mensaje de 280 caracteres como máximo y al menos un destinatario, mostrando la cantidad de caracteres escritos.
+- RF-GAN-03: El sistema debe permitir publicar el anuncio ahora, al día siguiente a las 8:00 o en una fecha y hora elegidas.
+- RF-GAN-04: El sistema debe permitir mostrar el anuncio durante una semana desde su publicación, hasta una fecha elegida o hasta que se quite, validando que el último día no sea anterior a la publicación.
+- RF-GAN-05: El sistema debe mostrar una vista previa del anuncio como lo verá un miembro de cada nivel en Training, junto con los demás anuncios activos de ese nivel.
+- RF-GAN-06: El sistema debe clasificar los anuncios en activos, programados y pasados, indicando la cantidad de cada grupo.
+- RF-GAN-07: El sistema debe permitir editar un anuncio.
+- RF-GAN-08: El sistema debe permitir quitar un anuncio.
+- RF-GAN-09: El sistema debe mostrar al profesor en Training todos los anuncios activos, sin filtrar por nivel.
