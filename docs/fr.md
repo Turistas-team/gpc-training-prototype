@@ -295,7 +295,7 @@
 - RF-CIC-03: El sistema debe mantener vigente un ciclo sin fecha de fin, o que llegó a su fecha de fin sin que se haya creado el siguiente, hasta que empiece el siguiente.
 - RF-CIC-04: El sistema debe mostrar la lista de ciclos con su tipo, fecha de inicio, fecha de fin (si tiene) y estado (actual, pasado o próximo).
 - RF-CIC-05: El sistema debe pedir al profesor, al crear un ciclo, que elija para cada miembro activo una opción: mantener su nivel (por defecto), promoverlo al nivel siguiente (de beginner a junior o de junior a senior) o desactivar su cuenta (RF-MIE-09).
-- RF-CIC-06: El sistema debe, al empezar un ciclo, cerrar el anterior, aplicar las promociones y desactivaciones elegidas y reiniciar el ranking.
+- RF-CIC-06: El sistema debe cerrar el ciclo anterior, aplicar las promociones y desactivaciones elegidas y reiniciar el ranking al empezar un ciclo.
 - RF-CIC-07: El sistema debe permitir a un profesor solicitar la eliminación de un ciclo que ya empezó y eliminarlo solo cuando otro profesor distinto apruebe la solicitud.
 - RF-CIC-08: El sistema debe sumar al ciclo anterior el progreso de un ciclo eliminado, extendiendo el ciclo anterior hasta el inicio del ciclo próximo o, si no hay uno, dejándolo como ciclo actual sin fecha de fin.
 - RF-CIC-09: El sistema debe mostrar a los profesores las solicitudes de eliminación de ciclos pendientes, con el ciclo y el profesor que la solicitó, y permitir que otro profesor la apruebe.
