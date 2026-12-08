@@ -156,7 +156,7 @@
 - RF-RAN-01: El sistema debe ordenar a los miembros según la cantidad de problemas resueltos y de días activos (días en los que iniciaron sesión en la plataforma) durante el ciclo actual (RF-CIC-01).
 - RF-RAN-02: El sistema debe comparar la posición de cada miembro con la de la semana anterior y, en la primera semana de un ciclo, indicar que aún no hay una semana anterior con la cual comparar.
 - RF-RAN-03: El sistema debe generar un ranking general y uno por nivel.
-- RF-RAN-04: El sistema debe mostrar el ciclo actual con su tipo y los días que faltan para que termine o, si no tiene fecha de fin, indicarlo.
+- RF-RAN-04: El sistema debe mostrar el ciclo actual con su tipo y los días que faltan para que termine o, si no tiene fecha de fin o ya pasó sin un ciclo siguiente, indicar que sigue vigente hasta que empiece el próximo.
 - RF-RAN-05: El sistema debe contar en el ranking de un nivel solo los problemas resueltos y los días activos del miembro desde la fecha en que se le asignó ese nivel.
 - RF-RAN-06: El sistema debe contar en el ranking general solo los problemas resueltos y los días activos del miembro desde su fecha de ingreso, cuando esta sea posterior al inicio del ciclo.
 - RF-RAN-07: El sistema debe contar en el ranking a un miembro reactivado a mitad del ciclo solo con los problemas resueltos y los días activos desde su reactivación.
@@ -271,7 +271,7 @@
 - RF-PAN-07: El sistema debe permitir varios profesores, cuyas cuentas se crean directamente en la base de datos con el rol de profesor y no mediante el registro.
 - RF-PAN-08: El sistema debe permitir al profesor abrir su propio perfil desde el Panel.
 - RF-PAN-09: El sistema debe mostrar en el acceso a Miembros la cantidad de cuentas pendientes de aceptación y de solicitudes de recuperación de contraseña, y en el acceso a Ciclos la cantidad de solicitudes de eliminación de ciclos pendientes.
-- RF-PAN-10: El sistema debe excluir a los profesores de la gestión de miembros (cambiar nivel, desactivar, reactivar o eliminar cuentas) y de las opciones de cada miembro al crear un ciclo (RF-CIC-05); sus cuentas solo se gestionan en la base de datos.
+- RF-PAN-10: El sistema debe excluir a los profesores de la gestión de miembros (cambiar nivel, desactivar, reactivar o eliminar cuentas y recuperar la contraseña) y de las opciones de cada miembro al crear un ciclo (RF-CIC-05); sus cuentas, incluida su contraseña, solo se gestionan en la base de datos.
 
 #### Miembros
 
@@ -283,20 +283,20 @@
 - RF-MIE-06: El sistema debe mostrar al profesor las solicitudes de recuperación de contraseña pendientes con el nombre, correo y handle del miembro y la fecha de la solicitud.
 - RF-MIE-07: El sistema debe permitir al profesor generar una contraseña temporal para el miembro que solicitó la recuperación, que caduca a las 24 horas si no se usa.
 - RF-MIE-08: El sistema debe mostrar al profesor la lista de miembros aceptados con su nombre, handle, nivel, fecha de ingreso y estado (activo o desactivado).
-- RF-MIE-09: El sistema debe permitir al profesor desactivar la cuenta de un miembro: no podrá iniciar sesión, saldrá del ranking, de la Actividad del grupo, de la entrega de logros y de los destinatarios de los anuncios, y su perfil no se mostrará, pero se conservarán sus datos.
+- RF-MIE-09: El sistema debe permitir al profesor desactivar la cuenta de un miembro: no podrá iniciar sesión, saldrá del ranking, de la Actividad del grupo de los períodos posteriores a su desactivación, de la entrega de logros y de los destinatarios de los anuncios, y su perfil no se mostrará, pero se conservarán sus datos.
 - RF-MIE-10: El sistema debe permitir al profesor reactivar la cuenta desactivada de un miembro.
 - RF-MIE-11: El sistema debe permitir al profesor eliminar definitivamente una cuenta desactivada, previa confirmación, borrando sus datos y dejando libres su correo y su handle; los duelos que jugó se conservan en el historial de sus rivales con su handle, sin enlace a su perfil.
 
 #### Ciclos
 
 - RF-CIC-01: El sistema debe permitir al profesor crear un ciclo de tipo verano, primer ciclo o segundo ciclo, con fecha de inicio y, opcionalmente, fecha de fin.
-- RF-CIC-02: El sistema debe hacer que los ciclos sean contiguos: si el ciclo actual tiene fecha de fin, el nuevo empieza el día siguiente; si no la tiene, la fecha de inicio del nuevo cierra el ciclo actual el día anterior.
-- RF-CIC-03: El sistema debe mantener vigente un ciclo sin fecha de fin hasta que empiece el siguiente.
+- RF-CIC-02: El sistema debe hacer que los ciclos sean contiguos: si el ciclo actual tiene una fecha de fin que aún no llega, el nuevo empieza el día siguiente; si no la tiene o ya pasó, la fecha de inicio del nuevo cierra el ciclo actual el día anterior.
+- RF-CIC-03: El sistema debe mantener vigente un ciclo sin fecha de fin, o que llegó a su fecha de fin sin que se haya creado el siguiente, hasta que empiece el siguiente.
 - RF-CIC-04: El sistema debe mostrar la lista de ciclos con su tipo, fecha de inicio, fecha de fin (si tiene) y estado (actual, pasado o próximo).
 - RF-CIC-05: El sistema debe pedir al profesor, al crear un ciclo, que elija para cada miembro activo una opción: mantener su nivel (por defecto), promoverlo al nivel siguiente (de beginner a junior o de junior a senior) o desactivar su cuenta (RF-MIE-09).
 - RF-CIC-06: El sistema debe, al empezar un ciclo, cerrar el anterior, aplicar las promociones y desactivaciones elegidas y reiniciar el ranking.
 - RF-CIC-07: El sistema debe permitir a un profesor solicitar la eliminación de un ciclo que ya empezó y eliminarlo solo cuando otro profesor distinto apruebe la solicitud.
-- RF-CIC-08: El sistema debe sumar al ciclo anterior el progreso de un ciclo eliminado, extendiendo el ciclo anterior hasta el inicio del siguiente.
+- RF-CIC-08: El sistema debe sumar al ciclo anterior el progreso de un ciclo eliminado, extendiendo el ciclo anterior hasta el inicio del ciclo próximo o, si no hay uno, dejándolo como ciclo actual sin fecha de fin.
 - RF-CIC-09: El sistema debe mostrar a los profesores las solicitudes de eliminación de ciclos pendientes, con el ciclo y el profesor que la solicitó, y permitir que otro profesor la apruebe.
 - RF-CIC-10: El sistema debe permitir al profesor que solicitó la eliminación de un ciclo cancelarla mientras esté pendiente.
 - RF-CIC-11: El sistema debe revertir, al eliminar un ciclo que ya empezó, las promociones y desactivaciones aplicadas al iniciarlo, devolviendo a cada miembro el nivel y el estado que tenía antes.
@@ -304,6 +304,7 @@
 - RF-CIC-13: El sistema debe permitir un solo ciclo próximo a la vez.
 - RF-CIC-14: El sistema debe enviar un aviso a cada miembro promovido al empezar el ciclo (RF-ANU-07).
 - RF-CIC-15: El sistema debe impedir la eliminación del primer ciclo, porque no tiene un ciclo anterior al cual sumar su progreso.
+- RF-CIC-16: El sistema debe asignar la opción de mantener el nivel a los miembros aceptados después de crear el ciclo próximo, y permitir cambiarla mientras el ciclo no empiece (RF-CIC-12).
 
 #### Actividad del grupo
 
@@ -317,6 +318,7 @@
 - RF-ACT-08: El sistema debe mostrar una tabla de miembros con su handle, nivel, rating, problemas resueltos y contests en el período, tema del último problema de Guía trabajado y fecha del último inicio de sesión, ordenada por problemas resueltos y luego por rating, con enlace a su perfil.
 - RF-ACT-09: El sistema debe permitir buscar miembros por handle en la tabla de miembros.
 - RF-ACT-10: El sistema debe permitir exportar la tabla de miembros, con la búsqueda aplicada, en formato CSV con el handle, nivel, rating, problemas resueltos, contests, cambio de rating, tema actual, última actividad y período.
+- RF-ACT-11: El sistema debe mostrar la actividad de un período pasado, incluidos los ciclos anteriores, con los miembros que estaban activos y el nivel que tenían en ese período, aunque hoy estén desactivados.
 
 #### Contenido
 
