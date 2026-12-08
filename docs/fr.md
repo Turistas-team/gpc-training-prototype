@@ -300,7 +300,7 @@
 - RF-CIC-08: El sistema debe sumar al ciclo anterior el progreso de un ciclo eliminado, extendiendo el ciclo anterior hasta el inicio del ciclo próximo o, si no hay uno, dejándolo como ciclo actual sin fecha de fin.
 - RF-CIC-09: El sistema debe mostrar a los profesores las solicitudes de eliminación de ciclos pendientes, con el ciclo y el profesor que la solicitó, y permitir que otro profesor la apruebe.
 - RF-CIC-10: El sistema debe permitir al profesor que solicitó la eliminación de un ciclo cancelarla mientras esté pendiente.
-- RF-CIC-11: El sistema debe revertir, al eliminar un ciclo que ya empezó, las promociones y desactivaciones aplicadas al iniciarlo, devolviendo a cada miembro el nivel y el estado que tenía antes.
+- RF-CIC-11: El sistema debe revertir, al eliminar un ciclo que ya empezó, las promociones y desactivaciones aplicadas al iniciarlo, devolviendo a cada miembro el nivel y el estado que tenía antes, y quitar los avisos de nuevo nivel (RF-ANU-07) de esas promociones.
 - RF-CIC-12: El sistema debe permitir editar las fechas y las opciones de cada miembro de un ciclo próximo, o cancelarlo, hasta que empiece.
 - RF-CIC-13: El sistema debe permitir un solo ciclo próximo a la vez.
 - RF-CIC-14: El sistema debe enviar un aviso a cada miembro promovido al empezar el ciclo (RF-ANU-07).
