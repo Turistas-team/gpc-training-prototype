@@ -153,10 +153,10 @@
 
 #### Ranking
 
-- RF-RAN-01: El sistema debe ordenar a los miembros según la cantidad de problemas resueltos y de días activos (días en los que iniciaron sesión en la plataforma) durante el ciclo actual (I de enero a junio y II de julio a diciembre).
+- RF-RAN-01: El sistema debe ordenar a los miembros según la cantidad de problemas resueltos y de días activos (días en los que iniciaron sesión en la plataforma) durante el ciclo actual (RF-CIC-01).
 - RF-RAN-02: El sistema debe comparar la posición de cada miembro con la de la semana anterior.
 - RF-RAN-03: El sistema debe generar un ranking general y uno por nivel.
-- RF-RAN-04: El sistema debe mostrar el ciclo actual y los días que faltan para que termine.
+- RF-RAN-04: El sistema debe mostrar el ciclo actual con su tipo y los días que faltan para que termine o, si no tiene fecha de fin, indicarlo.
 - RF-RAN-05: El sistema debe contar en el ranking de un nivel solo los problemas resueltos y los días activos del miembro desde la fecha en que se le asignó ese nivel.
 - RF-RAN-06: El sistema debe contar en el ranking general solo los problemas resueltos y los días activos del miembro desde su fecha de ingreso, cuando esta sea posterior al inicio del ciclo.
 
@@ -265,7 +265,7 @@
 - RF-PAN-03: El sistema debe considerar a cada profesor como un miembro de nivel senior con acceso al Panel, con todas las funciones del estudiante.
 - RF-PAN-04: El sistema debe incluir al profesor en el ranking general y en el ranking senior, y excluirlo de la Actividad del grupo para que no influya en sus estadísticas.
 - RF-PAN-05: El sistema debe mostrar en la barra de navegación el nombre del profesor con el rol "Profesor", en lugar del handle y el rating.
-- RF-PAN-06: El sistema debe mostrar en el Panel los accesos a Miembros, Hacer un anuncio, Actividad del grupo, Contenido y Logros.
+- RF-PAN-06: El sistema debe mostrar en el Panel los accesos a Miembros, Ciclos, Hacer un anuncio, Actividad del grupo, Contenido y Logros.
 - RF-PAN-07: El sistema debe permitir varios profesores, cuyas cuentas se crean directamente en la base de datos con el rol de profesor y no mediante el registro.
 - RF-PAN-08: El sistema debe permitir al profesor abrir su propio perfil desde el Panel.
 - RF-PAN-09: El sistema debe mostrar en el acceso a Miembros la cantidad de cuentas pendientes de aceptación y de solicitudes de recuperación de contraseña.
@@ -284,10 +284,21 @@
 - RF-MIE-10: El sistema debe permitir al profesor reactivar la cuenta desactivada de un miembro.
 - RF-MIE-11: El sistema debe permitir al profesor eliminar definitivamente una cuenta desactivada, previa confirmación, borrando sus datos y dejando libres su correo y su handle; los duelos que jugó se conservan en el historial de sus rivales con su handle, sin enlace a su perfil.
 
+#### Ciclos
+
+- RF-CIC-01: El sistema debe permitir al profesor crear un ciclo de tipo verano, primer ciclo o segundo ciclo, con fecha de inicio y, opcionalmente, fecha de fin.
+- RF-CIC-02: El sistema debe hacer que los ciclos sean contiguos: si el ciclo actual tiene fecha de fin, el nuevo empieza el día siguiente; si no la tiene, la fecha de inicio del nuevo cierra el ciclo actual el día anterior.
+- RF-CIC-03: El sistema debe mantener vigente un ciclo sin fecha de fin hasta que empiece el siguiente.
+- RF-CIC-04: El sistema debe mostrar la lista de ciclos con su tipo, fecha de inicio, fecha de fin (si tiene) y estado (actual, pasado o próximo).
+- RF-CIC-05: El sistema debe pedir al profesor, al crear un ciclo, que elija para cada miembro activo una opción: mantener su nivel (por defecto), promoverlo al nivel siguiente (de beginner a junior o de junior a senior) o desactivar su cuenta (RF-MIE-09).
+- RF-CIC-06: El sistema debe, al empezar un ciclo, cerrar el anterior, aplicar las promociones y desactivaciones elegidas y reiniciar el ranking.
+- RF-CIC-07: El sistema debe permitir a un profesor solicitar la eliminación de un ciclo y eliminarlo solo cuando otro profesor distinto apruebe la solicitud.
+- RF-CIC-08: El sistema debe sumar al ciclo anterior el progreso de un ciclo eliminado, extendiendo el ciclo anterior hasta el inicio del siguiente.
+
 #### Actividad del grupo
 
 - RF-ACT-01: El sistema debe permitir filtrar la actividad del grupo por nivel (general, beginner, junior o senior).
-- RF-ACT-02: El sistema debe permitir elegir el período: semana (de lunes a domingo), mes, ciclo (I de enero a junio y II de julio a diciembre) o general (desde que empezó el grupo).
+- RF-ACT-02: El sistema debe permitir elegir el período: semana (de lunes a domingo), mes, ciclo (actual o anteriores, según RF-CIC-01) o general (desde que empezó el grupo).
 - RF-ACT-03: El sistema debe permitir navegar a los períodos anteriores y volver hasta el actual, excepto en el período general.
 - RF-ACT-04: El sistema debe calcular para el período la cantidad de miembros que resolvieron al menos un problema sobre el total, la cantidad de problemas resueltos y su diferencia con el período anterior, la cantidad de miembros que participaron en al menos un contest de Codeforces y la cantidad de logros desbloqueados entre todos los miembros.
 - RF-ACT-05: El sistema debe destacar a los miembros con más problemas resueltos, mayor subida de rating y racha más larga de días con al menos un problema resuelto en el período, y al que llegó a un nuevo rango o, si ninguno lo hizo, al de mejor rating, con enlace a su perfil.
@@ -316,7 +327,7 @@
 - RF-CON-15: El sistema debe permitir editar el nombre y el ícono de un tema.
 - RF-CON-16: El sistema debe permitir eliminar un tema con sus subtemas, con las mismas consecuencias que eliminar un subtema (RF-CON-04).
 - RF-CON-17: El sistema debe permitir reordenar los temas de un nivel y los subtemas de un tema; ese orden es el que siguen Guía y Roadmap (RF-ROA-04).
-- RF-CON-18: El sistema debe permitir al profesor registrar, para cada nivel, los temas avanzados durante el ciclo actual.
+- RF-CON-18: El sistema debe permitir al profesor registrar, para cada nivel, los temas avanzados durante el ciclo actual; la lista empieza vacía en cada ciclo nuevo.
 - RF-CON-19: El sistema debe compartir el contenido entre todos los profesores, de modo que cualquiera pueda editar y publicar los borradores.
 
 #### Problema del día
