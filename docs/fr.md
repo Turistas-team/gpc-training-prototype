@@ -91,7 +91,7 @@
 - RF-SIM-11: El sistema debe esperar 15 segundos antes de iniciar el contest y permitir cancelar el inicio durante ese tiempo.
 - RF-SIM-12: El sistema debe mostrar el tiempo restante del contest.
 - RF-SIM-13: El sistema debe permitir verificar en Codeforces los envíos del estudiante, con una espera de 30 segundos entre verificaciones, e indicar cuándo fue la última verificación.
-- RF-SIM-14: El sistema debe mostrar un marcador que indique, por problema, si fue resuelto, la cantidad de intentos fallidos y el tiempo del AC.
+- RF-SIM-14: El sistema debe mostrar un marcador que indique, por problema, si fue resuelto, la cantidad de intentos fallidos y el tiempo del AC, contado desde el inicio del contest hasta la hora del envío en Codeforces.
 - RF-SIM-15: El sistema debe terminar el contest cuando se acabe el tiempo o cuando el estudiante decida terminarlo.
 
 ##### Resultados
@@ -118,8 +118,8 @@
 ##### Partida
 
 - RF-DUE-10: El sistema debe presentar un problema por ronda, con su nombre, enlace a Codeforces y un temporizador de 15 minutos.
-- RF-DUE-11: El sistema debe permitir al jugador verificar en Codeforces si obtuvo AC en el problema de la ronda.
-- RF-DUE-12: El sistema debe otorgar el punto de la ronda al primer jugador que obtenga AC, y no otorgarlo a nadie si se acaba el tiempo sin AC.
+- RF-DUE-11: El sistema debe permitir al jugador verificar en Codeforces si obtuvo AC en el problema de la ronda, con una espera de 30 segundos entre verificaciones.
+- RF-DUE-12: El sistema debe otorgar el punto de la ronda al jugador que envió primero un AC, según la hora del envío en Codeforces, y no otorgarlo a nadie si se acaba el tiempo sin AC.
 - RF-DUE-13: El sistema debe mostrar durante el duelo los puntos de cada jugador y el resultado de cada ronda.
 - RF-DUE-14: El sistema debe mostrar en el descanso entre rondas quién ganó la ronda y el marcador, y permitir saltar el descanso.
 - RF-DUE-15: El sistema debe determinar al ganador por cantidad de puntos y declarar empate cuando ambos tengan los mismos puntos.
