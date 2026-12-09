@@ -10,73 +10,95 @@ La plataforma combina tres tipos de información:
 - **Propia:** cuentas, ciclos, niveles, contenido de Guía y Roadmap, problema del día, anuncios, logros, Cuaderno y Panel del profesor.
 - **Combinada:** lo que mezcla ambas, como el ranking, las rachas, los días activos, las estadísticas y la Actividad del grupo.
 
-Para que cada parte se pueda mantener por separado, la plataforma se divide en **servicios independientes**, cada uno en su propio contenedor:
+Para 50 miembros, separar todo en servicios da más trabajo del que ahorra. Por eso la plataforma es un **monolito modular**: una sola aplicación dividida en módulos, más **CF Sync como proceso aparte**, porque es lo único que conviene aislar (tiene su propio bucle y su propio límite de llamadas).
 
 ```mermaid
 flowchart LR
-    U[Navegador] --> P[Proxy]
-    P --> F[Frontend]
-    P --> C[Core]
-    P --> PR[Práctica<br/>Duelo y Simulación]
-    C --> DB[(PostgreSQL)]
-    PR --> DB
+    U[Navegador] --> P[Caddy<br/>HTTPS y páginas]
+    P --> A[Aplicación GPC<br/>módulos Core y Práctica]
+    A --> DB[(PostgreSQL<br/>esquemas core, practica, cf)]
     S[CF Sync] --> DB
-    PR -- verificaciones --> S
-    C -- actualizaciones --> S
+    A -- pedidos y eventos --> DB
     S -- única conexión --> CF[API de Codeforces]
 ```
 
-Todos los contenedores corren juntos con Docker Compose. Cada uno se puede reiniciar o actualizar sin detener a los demás.
+Todo corre en un solo servidor con Docker Compose, en cuatro contenedores: Caddy, la aplicación, CF Sync y PostgreSQL. La aplicación y CF Sync se reinician o actualizan por separado, y se reinician solos si se detienen por un error.
 
-## 2. Servicios
+## 2. Procesos y módulos
 
-| Servicio | Qué hace | Datos que le pertenecen | ¿Habla con Codeforces? | Si se cae… |
+| Parte | Qué hace | Datos que le pertenecen | ¿Habla con Codeforces? | Si falla… |
 |---|---|---|---|---|
-| **Proxy** | Recibe todo el tráfico, da HTTPS y lo reparte a cada servicio | — | No | La plataforma no responde |
-| **Frontend** | Sirve las páginas, que son las del prototipo | — | No | La plataforma no responde |
-| **Core** | Cuentas, ciclos, niveles, contenido, problema del día, anuncios, logros, Cuaderno, Panel. También calcula lo combinado: ranking, rachas, días activos, estadísticas y Actividad del grupo | Base `core` | No, lee la copia de CF Sync | La plataforma no funciona |
-| **CF Sync** | Mantiene una copia de la información de Codeforces que nos importa | Base `cf` | **Sí, es el único** | Todo sigue funcionando con los últimos datos guardados, indicando su antigüedad |
-| **Práctica** | Duelo y Simulación: salas, rondas, contests, marcadores e historial | Base `practica` | No, pide las verificaciones a CF Sync | Solo Duelo y Simulación muestran "no disponible" |
+| **Caddy** | Recibe todo el tráfico, da HTTPS y sirve las páginas estáticas | — | No | La plataforma no responde |
+| **Aplicación GPC, módulo Core** | Cuentas, sesiones, ciclos, niveles, contenido, problema del día, anuncios, logros, Cuaderno, Panel. También calcula lo combinado: ranking, rachas, días activos, estadísticas y Actividad del grupo | Esquema `core` | No, lee las vistas de `cf` | La plataforma no funciona |
+| **Aplicación GPC, módulo Práctica** | Duelo y Simulación: salas, rondas, contests, marcadores e historial | Esquema `practica` | No, pide las verificaciones a CF Sync | Duelo y Simulación muestran "no disponible"; el resto sigue |
+| **CF Sync** | Mantiene una copia de la información de Codeforces que nos importa | Esquema `cf` | **Sí, es el único** | Todo sigue funcionando con los últimos datos guardados, indicando su antigüedad |
+
+Si más adelante Duelo crece o da problemas, separarlo es sencillo, porque ya está en su propio módulo y esquema.
 
 ## 3. Datos
 
-- Un solo servidor de **PostgreSQL** con **una base por servicio**: `core`, `cf` y `practica`.
-- **Cada servicio escribe solo en su propia base.** Los demás pueden leerla, pero no modificarla. Por ejemplo, Core lee la base `cf` para calcular el ranking uniendo los envíos de Codeforces con los días activos.
+- Una sola base de **PostgreSQL** con **un esquema por módulo**: `core`, `practica` y `cf`. Así las consultas que cruzan datos, como el ranking, funcionan sin extensiones.
+- **Cada módulo escribe solo en su esquema**, con su propio usuario de base de datos.
+- Un módulo lee los datos de otro **solo mediante vistas** (por ejemplo `cf.v_envios_ac` o `cf.v_rating_actual`). Las vistas son el contrato: el dueño puede cambiar sus tablas sin romper a los demás.
 - Se eligió una base relacional porque casi todo está relacionado: miembros, niveles, ciclos, promociones que se pueden revertir y un ranking que une datos de Codeforces con datos propios. Las fichas del Cuaderno se guardan como `jsonb`.
 - El Cuaderno vive en Core. Exportar genera el `.json` desde la base, e importar lo valida en el servidor antes de combinarlo o reemplazar el contenido.
+- Las fechas se guardan en UTC y se calculan y muestran en hora de Perú.
+- Las fotos de perfil se muestran desde la dirección que entrega Codeforces, sin guardar copia.
 - **Respaldos:** una copia diaria de la base se guarda fuera del servidor y se conservan las últimas 30. Si el servidor falla, se restaura en otro.
+- **Migraciones:** un solo conjunto, ordenado por módulo, con entornos de desarrollo y producción separados.
 
-## 4. Comunicación entre servicios
+## 4. Comunicación
 
-- **Navegador → servicios:** peticiones HTTP a través del proxy. Duelo usa además WebSocket para avisar en vivo a ambos jugadores: el rival se unió, aceptó las reglas, alguien ganó la ronda.
-- **Servicio → servicio, en el momento:** Práctica y Core piden a CF Sync verificaciones o actualizaciones de un miembro, por ejemplo "¿este jugador tiene AC en este problema?".
-- **Servicio → servicio, en segundo plano:** con **eventos** guardados en una tabla de trabajos en PostgreSQL. Por ejemplo:
-  - CF Sync registra "el miembro X obtuvo AC en el problema Y", y Core actualiza el ranking, las rachas y los logros automáticos.
-  - Práctica registra "terminó una simulación con 2 problemas sin resolver", y Core los agrega al Cuaderno para el upsolving.
-- **Sesión:** Core inicia la sesión y los demás servicios solo validan el token, sin guardar cuentas propias.
+- **Navegador → aplicación:** peticiones HTTP a través de Caddy.
+- **En vivo:**
+  - **SSE** para el perfil, la comparación y los avisos generales, como "Codeforces no responde".
+  - **WebSocket** solo para Duelo: el rival se unió, aceptó las reglas, alguien ganó la ronda, el duelo se pausó.
+- **Dentro de la aplicación:** Core y Práctica se llaman directamente, sin HTTP. Por ejemplo, al terminar una simulación, Práctica le pasa a Core los problemas sin resolver para el Cuaderno.
+- **Aplicación ↔ CF Sync:** mediante una **tabla de trabajos** en PostgreSQL. Procesar dos veces el mismo trabajo no cambia el resultado.
+  - La aplicación pide verificaciones o actualizaciones de un miembro, por ejemplo "¿este jugador tiene AC en este problema?".
+  - CF Sync registra eventos como "el miembro X obtuvo AC en el problema Y", y Core actualiza el ranking, las rachas y los logros automáticos.
+  - CF Sync publica el **estado de la conexión con Codeforces**, y la aplicación lo muestra en las vistas y pausa los duelos.
+- **Sesión:** se guarda en el servidor con un token opaco. Se borra al cerrar sesión, al desactivar la cuenta o al cambiar la contraseña, así que un miembro desactivado deja de entrar al instante.
 
-## 5. Tareas programadas
+## 5. Días activos
+
+Un día cuenta como activo cuando el miembro **resuelve un problema en Codeforces** (incluido el problema del día) o **usa la plataforma con su sesión**.
+
+- Core registra el día, en hora de Perú, con la primera petición del miembro en ese día, y con cada problema resuelto que llega de CF Sync.
+- Core actualiza la **última actividad** en la plataforma como máximo una vez por minuto. CF Sync la lee mediante una vista para decidir cada cuánto sincronizar a cada miembro (sección 8).
+
+## 6. Tareas programadas
 
 Para que nada dependa de que una tarea se ejecute a tiempo, casi todo se calcula a partir de la fecha en el momento en que se consulta:
 
 - qué ciclo está vigente;
 - si una contraseña temporal ya caducó;
-- si un anuncio está visible.
+- si un anuncio está visible;
+- si el problema del día se resolvió antes de medianoche, con la hora del envío en Codeforces.
 
-Solo quedan dos tareas programadas:
+Las tareas programadas son estas:
 
-1. **El bucle de sincronización** de CF Sync (ver la sección 7).
-2. **El problema del día a medianoche**, si el profesor no eligió uno (Core).
+| Tarea | Dueño | Frecuencia |
+|---|---|---|
+| Sincronización adaptativa de envíos | CF Sync | Continua, según la actividad de cada miembro |
+| Rating y rango de todos los miembros | CF Sync | Cada 5 minutos |
+| Calendario de contests | CF Sync | Cada hora |
+| Rating después de un contest | CF Sync | Cada minuto, desde 10 minutos después del final hasta que se publique |
+| Lista de problemas y revisión completa de cada miembro | CF Sync | Una vez al día |
+| Empezar el ciclo que toca y publicar el problema del día que falte | Aplicación | Cada día a las 00:00 hora de Perú |
+| Respaldo de la base | Servidor | Una vez al día |
 
-## 6. Disponibilidad por módulo
+La tarea de las 00:00 se puede repetir sin aplicar dos veces sus cambios, y se ejecuta al arrancar si no se ejecutó a su hora.
+
+## 7. Disponibilidad por módulo
 
 | Nivel | Módulos | Qué se espera |
 |---|---|---|
 | **Crítico** | Entrar y registro, Guía, Roadmap, problema del día, Cuaderno, Panel | Debe estar siempre disponible |
 | **Puede estar desactualizado** | Todo lo que viene de Codeforces: ranking, rachas, estadísticas, perfil, Actividad del grupo | Funciona con los datos guardados e indica cuándo se actualizaron |
-| **Puede caerse** | Duelo y Simulación | El resto de la plataforma sigue funcionando |
+| **Puede fallar** | Duelo y Simulación | El resto de la plataforma sigue funcionando |
 
-## 7. Sincronización con Codeforces
+## 8. Sincronización con Codeforces
 
 ### Restricciones
 
@@ -87,9 +109,10 @@ Solo quedan dos tareas programadas:
 Por eso CF Sync es el único que llama a Codeforces y ordena las llamadas en una **cola con prioridades**:
 
 1. Verificaciones de Duelo.
-2. Verificaciones de Simulación.
-3. Actualizaciones pedidas al abrir un perfil o una comparación.
-4. Sincronización de rutina.
+2. Verificación de la cuenta en el registro, porque el usuario espera frente a la pantalla con un token de 5 minutos.
+3. Verificaciones de Simulación.
+4. Actualizaciones pedidas al abrir un perfil o una comparación.
+5. Sincronización de rutina.
 
 Cada respuesta de Codeforces se guarda en la copia. Si a un envío ya lo tenemos, guardarlo otra vez no cambia nada.
 
@@ -107,7 +130,7 @@ Además de lo anterior, CF Sync mantiene la copia al día por su cuenta, consult
 
 | Estado del miembro | Se sincroniza cada |
 |---|---|
-| Está usando la plataforma ahora (según su sesión) | ~1 minuto |
+| Está usando la plataforma ahora (según su última actividad) | ~1 minuto |
 | Hizo un envío en la última hora | ~3 minutos |
 | Estuvo activo hoy | ~10 minutos |
 | Inactivo | ~15 minutos |
@@ -116,7 +139,7 @@ Además de lo anterior, CF Sync mantiene la copia al día por su cuenta, consult
 - **Ratings:** una llamada `user.info` para todos cada 5 minutos. Si el rating de alguien cambió, se pide su historial de contests (`user.rating`).
 - **Al consultar:** el perfil o la comparación muestran al instante lo guardado, piden una actualización en segundo plano y la página se actualiza sola al llegar los datos.
 - **Fallas de Codeforces:** los reintentos esperan cada vez más. Si hay varios errores seguidos, la sincronización se pausa un tiempo y la página indica que Codeforces no responde.
-- **Contests:** una vez por hora se revisa cuándo terminan los contests, para consultar los ratings más seguido hasta que se publiquen.
+- **Contests:** una vez por hora se revisa cuándo terminan los contests. Desde 10 minutos después del final, cuando la API ya está menos saturada, se consultan los ratings cada minuto hasta que se publiquen, con las mismas esperas crecientes si falla.
 - **Una vez al día:** se actualiza la lista de problemas (`problemset.problems`) y se hace una revisión completa de cada miembro, por si algo se perdió.
 - **Monitoreo:** un endpoint `/health` indica si los datos están demasiado desactualizados, y un monitor externo avisa si eso pasa.
 
