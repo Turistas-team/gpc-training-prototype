@@ -34,7 +34,7 @@ function prSync() {
   document.body.classList.toggle('pr-on', on);
   if (!me) return;
   var n = document.getElementById('mename'), r = document.getElementById('merating');
-  if (on) { n.textContent = 'Rodo'; r.textContent = 'Profesor'; r.style.color = '#00756D'; me.setAttribute('href', '#/panel'); me.setAttribute('aria-label', 'Panel del grupo'); }
+  if (on) { var ph = (enSession() || {}).handle || 'Rodo'; n.textContent = ph; r.textContent = 'Profesor'; r.style.color = '#00756D'; me.setAttribute('href', '#/miembro/' + encodeURIComponent(ph) + '/cf'); me.setAttribute('aria-label', 'Tu perfil'); }
   else if (window.GPC) { var u = GPC.me; n.textContent = u.handle; r.textContent = u.rank.name + ' ' + u.rating; r.style.color = u.rank.color; me.setAttribute('href', '#/miembro/' + encodeURIComponent(u.handle) + '/cf'); me.setAttribute('aria-label', 'Tu perfil de Codeforces'); }
 }
 
@@ -57,8 +57,12 @@ function prPeriod(per, off) {
     return { label: PR_MES[m.getMonth()].charAt(0).toUpperCase() + PR_MES[m.getMonth()].slice(1) + ' de ' + m.getFullYear(), key: 'm' + m.getFullYear() + '-' + m.getMonth(), f: 4, prevName: 'el mes anterior', nav: true };
   }
   if (per === 'ciclo') {
-    var idx = now.getFullYear() * 2 + (now.getMonth() >= 6 ? 1 : 0) - off, y = Math.floor(idx / 2), half = idx % 2;
-    return { label: 'Ciclo ' + y + '-' + (half ? 'II' : 'I') + (half ? ', de julio a diciembre' : ', de enero a junio'), key: 'c' + idx, f: 22, prevName: 'el ciclo anterior', nav: true };
+    // los ciclos que ya empezaron, del actual hacia atrás (los crea el profesor en Ciclos)
+    var S = cyStatus(cyData()), past = S.all.filter(function (c) { return c.ini <= S.today; }).reverse(), c = past[off], pc = past[off + 1];
+    if (!c) return { label: '', key: 'cnone', f: 22, prevName: '', nav: true, first: true, older: false };
+    var end = cyEnd(c, S), cur = off === 0;
+    var lab = cyName(c) + (cur ? (end && end >= S.today ? ', en curso hasta el ' + cyFecha(end) : ', en curso') : ', del ' + cyFecha(c.ini) + ' al ' + cyFecha(end));
+    return { label: lab, key: 'c' + c.id, f: Math.max(1, Math.round(cyDiff(c.ini, cur ? S.today : end) / 7)), prevName: pc ? 'el ' + cyName(pc) : '', nav: true, first: !pc, older: !!pc, past: !cur };
   }
   return { label: 'Desde que empezó el grupo', key: 'g', f: 70, prevName: '', nav: false };
 }
@@ -91,7 +95,8 @@ function prKpis(rows) {
   var P = prPeriod(PR.per, PR.off), tot = 0, act = 0, cf = 0, lg = 0;
   rows.forEach(function (x) { tot += x.solved; if (x.solved) act++; if (x.contests) cf++; lg += x.logros; });
   var cmp = '';
-  if (P.nav) {
+  if (P.first) cmp = 'Primer ciclo del grupo';
+  else if (P.nav) {
     var Q = prPeriod(PR.per, PR.off + 1), prev = 0;
     RK_MEM.filter(function (m) { return PR.lv === 'General' || m[2] === PR.lv; }).forEach(function (m) { prev += prStats(m, Q).solved; });
     var d = tot - prev; cmp = d === 0 ? 'Igual que ' + P.prevName : Math.abs(d) + (d > 0 ? ' más' : ' menos') + ' que ' + P.prevName;
@@ -141,7 +146,8 @@ function prBody() {
   var P = prPeriod(PR.per, PR.off), rows = prRows();
   return '<div class="pr-per" role="group" aria-label="Período">' +
       prTabs([['semana', 'Semana'], ['mes', 'Mes'], ['ciclo', 'Ciclo'], ['general', 'General']], PR.per, 'data-pr-per', 'Ver por') +
-      '<div class="pr-step"><button type="button" data-pr-off="1" aria-label="Período anterior"' + (P.nav ? '' : ' disabled') + '>' + PR_IC.prev + '</button><span aria-live="polite">' + P.label + '</span><button type="button" data-pr-off="-1" aria-label="Período siguiente"' + (P.nav && PR.off > 0 ? '' : ' disabled') + '>' + PR_IC.next + '</button></div></div>' +
+      '<div class="pr-step"><button type="button" data-pr-off="1" aria-label="Período anterior"' + (P.nav && P.older !== false ? '' : ' disabled') + '>' + PR_IC.prev + '</button><span aria-live="polite">' + P.label + '</span><button type="button" data-pr-off="-1" aria-label="Período siguiente"' + (P.nav && PR.off > 0 ? '' : ' disabled') + '>' + PR_IC.next + '</button></div></div>' +
+    (P.past ? '<p class="pr-past"><b>Ciclo terminado.</b> Se muestran los miembros que estaban activos en ese ciclo, con el nivel que tenían entonces, aunque hoy estén desactivados.</p>' : '') +
     '<section class="pr-kpis" aria-label="Resumen del período">' + prKpis(rows) + '</section>' +
     '<section class="pr-card"><h2 class="pr-dsp">Destacados</h2><div class="pr-stars">' + prStars(rows) + '</div></section>' +
     '<div class="pr-two"><section class="pr-card"><h2 class="pr-dsp">Codeforces en el período</h2><p class="pr-sub">Participaron ' + rows.filter(function (x) { return x.contests; }).length + ' de ' + rows.length + '.</p>' + prCf(rows) + '</section>' +
@@ -150,14 +156,17 @@ function prBody() {
 }
 // la página Panel reúne las herramientas del profesor
 var PR_ART = {
+  dia: '<svg viewBox="0 0 160 140" aria-hidden="true"><circle cx="80" cy="72" r="60" fill="#FDE7EF"/><rect x="38" y="36" width="84" height="76" rx="14" fill="#fff" stroke="#1E1B3A" stroke-width="4"/><path d="M38 58h84" stroke="#1E1B3A" stroke-width="4"/><path d="M60 28v16M100 28v16" stroke="#1E1B3A" stroke-width="5" stroke-linecap="round"/><path d="M62 84l12 12 24-26" fill="none" stroke="#C2185B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  miembros: '<svg viewBox="0 0 160 140" aria-hidden="true"><circle cx="80" cy="72" r="60" fill="#FDE6EE"/><circle cx="58" cy="58" r="16" fill="#F7931E" stroke="#1E1B3A" stroke-width="4"/><path d="M30 108c2-18 14-28 28-28s26 10 28 28z" fill="#F7931E" stroke="#1E1B3A" stroke-width="4" stroke-linejoin="round"/><circle cx="102" cy="54" r="18" fill="#3B8BEB" stroke="#1E1B3A" stroke-width="4"/><path d="M72 112c2-22 15-34 30-34s28 12 30 34z" fill="#3B8BEB" stroke="#1E1B3A" stroke-width="4" stroke-linejoin="round"/><circle cx="124" cy="34" r="13" fill="#F05A8C" stroke="#1E1B3A" stroke-width="3"/><path d="M119 34l4 4 7-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  ciclos: '<svg viewBox="0 0 160 140" aria-hidden="true"><circle cx="80" cy="72" r="60" fill="#E7F8F6"/><rect x="36" y="34" width="88" height="80" rx="12" fill="#fff" stroke="#1E1B3A" stroke-width="4"/><path d="M36 56h88" stroke="#1E1B3A" stroke-width="4"/><path d="M56 26v16M104 26v16" stroke="#1E1B3A" stroke-width="4" stroke-linecap="round"/><circle cx="58" cy="76" r="7" fill="#CFC6EA"/><circle cx="80" cy="76" r="7" fill="#0F766E"/><circle cx="102" cy="76" r="7" fill="#fff" stroke="#8B5CF6" stroke-width="3"/><path d="M58 96h44" stroke="#CFC6EA" stroke-width="5" stroke-linecap="round"/><path d="M118 92a22 22 0 1 1-6-15" fill="none" stroke="#F7931E" stroke-width="5" stroke-linecap="round"/><path d="M114 70l-2 9 9 1" fill="none" stroke="#F7931E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   actividad: '<svg viewBox="0 0 160 140" aria-hidden="true"><circle cx="80" cy="72" r="60" fill="#E3EEFD"/><rect x="34" y="92" width="18" height="30" rx="5" fill="#F7931E"/><rect x="60" y="70" width="18" height="52" rx="5" fill="#F05A8C"/><rect x="86" y="52" width="18" height="70" rx="5" fill="#3B8BEB"/><rect x="112" y="34" width="18" height="88" rx="5" fill="#1E1B3A"/><path d="M28 122h108" stroke="#1E1B3A" stroke-width="4" stroke-linecap="round"/><path d="M38 76l26-20 26 10 34-34" fill="none" stroke="#16A34A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="124" cy="32" r="6" fill="#16A34A"/></svg>',
   contenido: '<svg viewBox="0 0 160 140" aria-hidden="true"><circle cx="80" cy="72" r="60" fill="#FEF1E2"/><rect x="40" y="30" width="64" height="86" rx="8" fill="#fff" stroke="#1E1B3A" stroke-width="4"/><path d="M52 50h40M52 64h40M52 78h26" stroke="#CFC6EA" stroke-width="5" stroke-linecap="round"/><path d="M96 100l26-46 12 7-26 46-14 6z" fill="#F7931E" stroke="#1E1B3A" stroke-width="4" stroke-linejoin="round"/><path d="M118 61l12 7" stroke="#1E1B3A" stroke-width="4"/></svg>',
   logros: '<svg viewBox="0 0 160 140" aria-hidden="true"><circle cx="80" cy="72" r="60" fill="#EDE7FB"/><path d="M62 22l18 34 18-34" fill="none" stroke="#F05A8C" stroke-width="10" stroke-linejoin="round"/><circle cx="80" cy="84" r="34" fill="#F5C451" stroke="#1E1B3A" stroke-width="4"/><circle cx="80" cy="84" r="22" fill="none" stroke="#E3AF3A" stroke-width="4"/><path d="M80 70l4.5 9 10 1.5-7.2 7 1.7 10L80 92.8 71 97.5l1.7-10-7.2-7 10-1.5z" fill="#fff"/></svg>'
 };
 function viewPanelHub() {
-  var card = function (href, art, title, desc, soon) {
+  var card = function (href, art, title, desc, soon, cnt) {
     return soon ? '<div class="blk pr-soon" aria-disabled="true">' + art + '<div><h2 class="pr-dsp">' + title + '</h2><p>' + desc + '</p><span class="pr-tag">Próximamente</span></div></div>'
-      : '<a class="blk" href="' + href + '">' + art + '<div><h2 class="pr-dsp">' + title + '</h2><p>' + desc + '</p></div></a>';
+      : '<a class="blk" href="' + href + '"' + (cnt ? ' aria-label="' + title + ', ' + cnt + ' por atender"' : '') + '>' + (cnt ? '<span class="pr-cnt" aria-hidden="true">' + cnt + '</span>' : '') + art + '<div><h2 class="pr-dsp">' + title + '</h2><p>' + desc + '</p></div></a>';
   };
   return '<div class="pr-page pr-hubpage"><svg class="pr-hubmtn" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">' + PR_MTN.panel + '<path d="M0 300 V292 Q360 280 720 292 T1440 288 V300Z" fill="#F7F4FE"/></svg>' +
     '<div class="pr-hubin"><h1 class="pr-dsp">Panel</h1>' + '<div class="pr-chips"><a class="pr-pill" href="#/panel/anuncios"><span class="pr-pi"><svg viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h3l6 4V5L8 9H5a1 1 0 0 0-1 1z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg></span><b>Hacer un anuncio</b><svg viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></div>' +
@@ -165,6 +174,9 @@ function viewPanelHub() {
       card('#/panel/actividad', PR_ART.actividad, 'Actividad del grupo', 'Quién resuelve, quién compite y cómo avanza el grupo por tema.') +
       card('#/panel/contenido', PR_ART.contenido, 'Contenido', 'Temas, subtemas, recursos y problemas de la guía.') +
       card('#/panel/logros', PR_ART.logros, 'Logros', 'Crea y edita logros, y entrégalos a mano.') +
+      card('#/panel/miembros', PR_ART.miembros, 'Miembros', 'Acepta cuentas nuevas, recupera contraseñas y cambia niveles.', false, gmPorAtender()) +
+      card('#/panel/dia', PR_ART.dia, 'Problema del día', 'Busca candidatos y elige el problema de mañana de cada nivel.', false, pdFaltan()) +
+      card('#/panel/ciclos', PR_ART.ciclos, 'Ciclos', 'Crea el próximo ciclo y decide quién sube de nivel.', false, cyData().sol.filter(function (s) { return s.by !== CY_YO; }).length) +
     '</div></div></div>';
 }
 function viewPanel() {
@@ -203,7 +215,45 @@ function ctLoad(k) { try { var v = JSON.parse(localStorage.getItem(k) || '{}'); 
 function ctSave(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 function ctPubAll() { return ctLoad('gpc:ct:pub'); }
 function ctDraftAll() { return ctLoad('gpc:ct:borrador'); }
-function ctTopic(tid) { return GPC.topics.filter(function (t) { return t.id === tid; })[0]; }
+function ctTopic(tid) { return GPC.topics.filter(function (t) { return t.id === tid; })[0] || CT_ALLT.filter(function (t) { return t.id === tid; })[0] || CT_NEWT[tid]; }
+/* ---------- temas: agregar, renombrar, ícono, orden y eliminar (RF-CON-02, 15 a 17) ----------
+   Los cambios de temas van a un borrador propio hasta que se publican; luego cambian Guía y Roadmap. */
+var CT_ALLT = GPC.topics.slice(), CT_NEWT = {};
+var CT_GLYPHS = ['⌨', '∑', '⇅', 'Aa', '◔', '▤', '⚒', '⌕', '⇄', '◎', '▦', '℘', '#', '{}', '⊕', '▥', '⋈', '↯', '▩', 'Σ*', '⟟', '△', '⇶', '⬡', '∿', '⧉', '⑂', '$', '♞', '⚑', '★', '∞'];
+var CT_SLUG_LV = { beginner: 'basico', junior: 'intermedio', senior: 'avanzado' };
+function ctTmBlank() { return { meta: {}, nuevos: [], orden: {} }; }
+function ctTmPub() { var v = ctLoad('gpc:ct:temas'); return v.meta ? v : ctTmBlank(); }
+function ctTmDraft() { var v = ctLoad('gpc:ct:temas:b'); return v.meta ? v : JSON.parse(JSON.stringify(ctTmPub())); }
+function ctTmHasDraft() { var v = ctLoad('gpc:ct:temas:b'); return !!v.meta && !ctSame(v, ctTmPub()); }
+function ctTmSave(v) { if (ctSame(v, ctTmPub())) localStorage.removeItem('gpc:ct:temas:b'); else ctSave('gpc:ct:temas:b', v); }
+function ctTmObj(n) { if (!CT_NEWT[n.id]) CT_NEWT[n.id] = { id: n.id, level: n.level, name: n.name, glyph: n.glyph, concepts: [], total: 0, solved: 0, theory: [], _nuevo: true }; return CT_NEWT[n.id]; }
+// temas de un nivel según una versión (publicada o borrador), en su orden
+function ctTopicsOf(tm, slug) {
+  var L = CT_LVS.filter(function (l) { return l[0] === slug; })[0];
+  var list = CT_ALLT.filter(function (t) { return L[3].indexOf(t.level) >= 0 && !(tm.meta[t.id] || {}).del; })
+    .concat(tm.nuevos.filter(function (n) { return L[3].indexOf(n.level) >= 0; }).map(ctTmObj));
+  var ord = tm.orden[slug] || [];
+  return list.map(function (t, i) { var j = ord.indexOf(t.id); return [j < 0 ? 1e4 + i : j, t]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; });
+}
+function ctTName(t, tm) { var m = (tm || ctTmDraft()).meta[t.id] || {}, n = (tm || ctTmDraft()).nuevos.filter(function (x) { return x.id === t.id; })[0]; return n ? n.name : m.name != null ? m.name : (t._name0 || t.name); }
+function ctTGlyph(t, tm) { var m = (tm || ctTmDraft()).meta[t.id] || {}, n = (tm || ctTmDraft()).nuevos.filter(function (x) { return x.id === t.id; })[0]; return n ? n.glyph : m.glyph || t._glyph0 || t.glyph; }
+function ctTIsDraft(t) {
+  var d = ctTmDraft(), p = ctTmPub();
+  return ctTName(t, d) !== ctTName(t, p) || ctTGlyph(t, d) !== ctTGlyph(t, p) || !p.nuevos.some(function (x) { return x.id === t.id; }) && !!t._nuevo;
+}
+// lo publicado de los temas llega a Guía, Roadmap y el resto de la página
+function ctTmApply() {
+  var pub = ctTmPub(), out = [];
+  CT_ALLT.forEach(function (t) { if (t._name0 == null) { t._name0 = t.name; t._glyph0 = t.glyph; } t.name = ctTName(t, pub); t.glyph = ctTGlyph(t, pub); });
+  CT_LVS.forEach(function (l) { ctTopicsOf(pub, l[0]).forEach(function (t) { if (t._nuevo) { t.name = ctTName(t, pub); t.glyph = ctTGlyph(t, pub); } out.push(t); }); });
+  GPC.topics.length = 0; out.forEach(function (t) { GPC.topics.push(t); });
+}
+function ctTmPublish() {
+  var d = ctTmDraft(), bad = d.nuevos.filter(function (n) { return !n.name.trim(); }).length + Object.keys(d.meta).filter(function (k) { return d.meta[k].name != null && !d.meta[k].name.trim(); }).length;
+  if (bad) return ctToast('Cada tema necesita un nombre antes de publicarse.');
+  ctSave('gpc:ct:temas', d); localStorage.removeItem('gpc:ct:temas:b'); ctTmApply(); ctApply(); ctRender(); ctToast('Publicaste los cambios de los temas. Los miembros ya los ven en Guía y Roadmap.');
+}
+function ctTmDiscard() { localStorage.removeItem('gpc:ct:temas:b'); CT.tid = null; ctRender(); ctToast('Descartaste los cambios de los temas.'); }
 // subtemas originales de cada tema, antes de lo publicado por el profesor
 function ctBase(t) { if (!t._base) t._base = t.concepts.slice(); return t._base; }
 function ctCount(t, withDrafts) {
@@ -270,7 +320,7 @@ function ctToast(msg) {
 
 // --- vista del editor ---
 function ctLvName() { return CT_LVS.filter(function (l) { return l[0] === CT.lv; })[0][1]; }
-function ctLvTopics(slug) { var L = CT_LVS.filter(function (l) { return l[0] === slug; })[0]; return GPC.topics.filter(function (t) { return L[3].indexOf(t.level) >= 0; }); }
+function ctLvTopics(slug) { return ctTopicsOf(ctTmDraft(), slug); }
 function ctEnsure() {
   var ts = ctLvTopics(CT.lv), t = CT.tid && ctTopic(CT.tid);
   if (!t || ts.indexOf(t) < 0) { t = ts[0]; CT.tid = t ? t.id : null; CT.k = 0; }
@@ -288,7 +338,11 @@ function ctTree() {
       }
       subs = '<div class="ct-subs">' + subs + '<button type="button" class="ct-addsub" data-ct-addsub="' + t.id + '">+ Agregar subtema</button></div>';
     }
-    return '<div class="ct-top"><button type="button" class="ct-th' + (open ? ' open' : '') + '" data-ct-tog="' + t.id + '" aria-expanded="' + open + '"><span class="ct-gl" aria-hidden="true">' + prEsc(t.glyph || '') + '</span><b>' + prEsc(t.name) + '</b><small>' + n + '</small>' + PR_IC.chev + '</button>' + subs + '</div>';
+    var nm = ctTName(t), adv = ctAvOf(ctLvName())[t.id];
+    var tag = ctTIsDraft(t) ? '<small class="ct-ttag dr">Borrador</small>' : adv ? '<small class="ct-ttag av">Avanzado</small>' : '';
+    return '<div class="ct-top"><div class="ct-trow"><button type="button" class="ct-th' + (open ? ' open' : '') + '" data-ct-tog="' + t.id + '" aria-expanded="' + open + '"><span class="ct-gl" aria-hidden="true">' + prEsc(ctTGlyph(t) || '') + '</span><span class="ct-tn"><b>' + prEsc(nm || 'Sin nombre') + '</b>' + tag + '</span>' +
+      '<small class="ct-tc">' + n + '</small>' + PR_IC.chev + '</button>' +
+      '<button type="button" class="ct-tedit" data-ct-tedit="' + t.id + '" aria-label="Editar el tema ' + prEsc(nm) + '" title="Editar tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></button></div>' + subs + '</div>';
   }).join('');
 }
 function ctRowMeta(sec, r) { return sec === 'rec' ? prEsc(r.fuente || '') : (r.rating ? r.rating : ''); }
@@ -334,7 +388,7 @@ function ctMain() {
 function viewContenido() {
   ctEnsure();
   return '<div class="pr-page">' + prHero('Contenido', 'contenido', prTabs(CT_LVS.map(function (l) { return [l[0], l[1], l[2]]; }), CT.lv, 'data-ct-lv', 'Nivel'), true) +
-    '<div class="ct-cols"><aside class="pr-card ct-tree" aria-label="Temas y subtemas"><div id="ct-tree">' + ctTree() + '</div><button type="button" class="ct-addtema" data-ct-addtema>+ Agregar tema a <span id="ct-lvname">' + ctLvName() + '</span></button></aside><main class="ct-main" id="ct-main">' + ctMain() + '</main></div></div>';
+    '<div id="ct-top">' + ctTopBars() + '</div><div class="ct-cols"><aside class="pr-card ct-tree" aria-label="Temas y subtemas"><div id="ct-tree">' + ctTree() + '</div><button type="button" class="ct-addtema" data-ct-addtema>+ Agregar tema a <span id="ct-lvname">' + ctLvName() + '</span></button></aside><main class="ct-main" id="ct-main">' + ctMain() + '</main></div></div>';
 }
 function ctRender(focusSel) {
   ctEnsure();
@@ -342,6 +396,7 @@ function ctRender(focusSel) {
   if (!m) return;
   if (tabs) tabs.outerHTML = prTabs(CT_LVS.map(function (l) { return [l[0], l[1], l[2]]; }), CT.lv, 'data-ct-lv', 'Nivel');
   tr.innerHTML = ctTree(); m.innerHTML = ctMain();
+  var tb = document.getElementById('ct-top'); if (tb) tb.innerHTML = ctTopBars();
   var ln = document.getElementById('ct-lvname'); if (ln) ln.textContent = ctLvName();
   if (focusSel) { var f = document.querySelector(focusSel); if (f) f.focus(); }
 }
@@ -413,7 +468,17 @@ document.addEventListener('click', function (e) {
     ctToast('Quitaste "' + (gone.titulo || gone.nombre) + '". Si fue un error, descarta el borrador.');
     return;
   }
-  if (e.target.closest('[data-ct-addtema]')) return ctToast('Agregar temas estará disponible pronto. Por ahora puedes agregar subtemas.');
+  if (e.target.closest('[data-ct-addtema]')) return ctTDialog(null);
+  if ((b = e.target.closest('[data-ct-tedit]'))) return ctTDialog(b.dataset.ctTedit);
+  if (e.target.closest('[data-ct-tmpub]')) return ctTmPublish();
+  if (e.target.closest('[data-ct-tmdis]')) return ctTmDiscard();
+  if (e.target.closest('[data-ct-planed]')) { CT.plan = !CT.plan; return ctRender('[data-ct-planed]'); }
+  if ((b = e.target.closest('[data-ct-av]'))) {
+    var av = ctAvAll(), S = cyStatus(cyData()), lvn = ctLvName(), cur = ((av[S.cur.id] = av[S.cur.id] || {})[lvn] = av[S.cur.id][lvn] || {}), tid = b.dataset.ctAv, nm2 = ctTName(ctTopic(tid));
+    if (cur[tid]) delete cur[tid]; else cur[tid] = lgToday();
+    ctSave('gpc:ct:avanzados', av); ctRender('[data-ct-av="' + tid + '"]');
+    return ctToast(cur[tid] ? lvn + ' avanzó ' + nm2 + ' en este ciclo.' : 'Quitaste ' + nm2 + ' de los temas avanzados.');
+  }
   if (e.target.closest('[data-ct-pub]')) return ctPublish();
   if (e.target.closest('[data-ct-discard]')) return ctDiscard();
 });
@@ -485,6 +550,7 @@ document.addEventListener('keydown', function (e) {
   e.preventDefault(); ctSaveForm();
 });
 
+ctTmApply();
 ctApply();
 
 /* =====================================================================
@@ -680,7 +746,7 @@ document.addEventListener('click', function (e) {
   if (e.target.closest('[data-lg-give-go]')) {
     var gv = lgGiven(), list = gv[LG.gsel] || [], who = Object.keys(LG.give).filter(function (h) { return LG.give[h] && !list.some(function (x) { return x.h === h; }); });
     if (!who.length) return;
-    who.forEach(function (h) { list.push({ h: h, at: lgToday(), msg: (LG.msg || '').trim() }); });
+    who.forEach(function (h) { list.push({ h: h, at: lgToday(), msg: (LG.msg || '').trim(), aviso: true, by: (enSession() || {}).handle || 'Rodo' }); });
     gv[LG.gsel] = list; ctSave('gpc:lg:entregas', gv); LG.give = {}; LG.msg = ''; lgApply(); lgGiveRender();
     return ctToast('Entregaste "' + lgItem(LG.gsel).name + '" a ' + who.length + (who.length === 1 ? ' miembro.' : ' miembros.'));
   }
@@ -819,16 +885,24 @@ function anMine() {
 function anSeenKey() { var s = typeof enSession === 'function' && enSession(); return 'gpc:anuncios:vistos:' + ((s && s.handle) || 'anon'); }
 function anSeen() { return ctLoad(anSeenKey()); }
 function anPill() {
-  var list = anMine(); if (!list.length) return '';
-  var seen = anSeen(), nw = list.filter(function (a) { return !seen[a.id]; }).length;
+  var list = anMine(), avs = avMine(); if (!list.length && !avs.length) return '';
+  var seen = anSeen(), nw = list.filter(function (a) { return !seen[a.id]; }).length + avs.length;
   return '<button type="button" class="pdb anb" data-an-open><span class="pdi">' + AN_IC + '</span><b>Anuncios</b>' + (nw ? '<span class="pdl">' + nw + (nw === 1 ? ' nuevo' : ' nuevos') + '</span>' : '') +
     '<svg viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
 }
 function anOpen() {
+  // primero los avisos personales, uno por uno; después los anuncios
+  AV.list = avMine(); AV.i = 0;
+  if (AV.list.length) return avShow();
+  anList2();
+}
+function anList2() {
   var list = anMine(), seen = anSeen(), box = document.getElementById('popbox');
+  box.classList.remove('av');
   box.classList.add('an');
   box.innerHTML = '<div class="an-pop"><div class="an-poph"><span class="an-pi">' + AN_IC + '</span><h3 class="dsp">Anuncios</h3></div>' +
     list.map(function (a) { return '<article class="an-art' + (seen[a.id] ? '' : ' nw') + '"><div><b>Rodo' + (seen[a.id] ? '' : ' <span class="an-new">Nuevo</span>') + '</b><small>' + anWhen(a.at.slice(0, 10)) + '</small></div><p>' + prEsc(a.msg) + '</p></article>'; }).join('') +
+    (list.length ? '' : '<p class="an-none0">No hay anuncios del grupo por ahora.</p>') +
     '<button class="btn" id="pclose">Cerrar</button></div>';
   document.getElementById('pop').classList.add('open');
   list.forEach(function (a) { seen[a.id] = 1; }); ctSave(anSeenKey(), seen);
@@ -836,10 +910,87 @@ function anOpen() {
   var c = document.getElementById('pclose'); if (c) c.focus();
 }
 
+/* ---------- AVISOS personales junto a los anuncios (RF-ANU-05 a 07) ----------
+   Nuevo nivel: al empezar el ciclo (de las opciones del ciclo actual) o cuando un profesor lo cambia en Miembros.
+   Logro entregado a mano: de las entregas del profesor. Cuentan como nuevos hasta abrirlos y luego se quitan.
+   Si el profesor quita el logro o se elimina el ciclo, el aviso desaparece solo porque sale de esos datos. */
+var AV = { list: [], i: 0 };
+var AV_PREV = { Junior: 'Beginner', Senior: 'Junior' };
+var AV_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+function avMe() { var s = typeof enSession === 'function' && enSession(); return s && s.rol !== 'profesor' ? s.handle : null; }
+function avSeenKey(h) { return 'gpc:avisos:vistos:' + h; }
+function avMine() {
+  var h = avMe(); if (!h) return [];
+  var seen = ctLoad(avSeenKey(h)), out = [], me = gmAll().filter(function (m) { return m.h === h; })[0];
+  if (!me || me.off) return [];
+  // nivel: el profesor lo cambió en Miembros
+  (lgArr('gpc:avisos') || []).forEach(function (a) { if (a.h === h) out.push({ id: a.id, k: 'nivel', de: a.de, a: a.a, por: 'prof', at: a.at }); });
+  // nivel: promovido al empezar el ciclo actual
+  var S = cyStatus(cyData()), c = S.cur;
+  if (c && (c.ops || {})[h] === 'up' && AV_PREV[me.lv]) out.push({ id: 'cy-' + c.id + '-' + h, k: 'nivel', de: AV_PREV[me.lv], a: me.lv, por: 'ciclo', ciclo: cyName(c), at: c.ini });
+  // logros entregados a mano (solo las entregas nuevas avisan)
+  var gv = lgGiven();
+  Object.keys(gv).forEach(function (id) {
+    var it = lgItem(id); if (!it || !it.activo) return;
+    gv[id].forEach(function (x) { if (x.h === h && x.aviso) out.push({ id: 'lg-' + id + '-' + x.at, k: 'logro', name: it.name, art: it.art, msg: x.msg, by: x.by || 'Rodo', at: x.at }); });
+  });
+  // del nivel queda solo el último cambio
+  var niv = out.filter(function (a) { return a.k === 'nivel'; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; })[0];
+  return out.filter(function (a) { return !seen[a.id] && (a.k !== 'nivel' || a === niv); }).sort(function (a, b) { return a.at < b.at ? -1 : 1; });
+}
+function avConfetti() {
+  return [[10, 18, '#F5C451', 20], [22, 58, '#F05A8C', -30], [78, 24, '#3B8BEB', 40], [88, 74, '#0F766E', -15], [64, 12, '#8B5CF6', 60], [34, 8, '#F7931E', -50]].map(function (c, i) {
+    return '<span class="av-cf" style="left:' + c[0] + '%;top:' + c[1] + 'px;background:' + c[2] + ';--r:' + c[3] + 'deg;animation-delay:' + (i * 60) + 'ms"></span>';
+  }).join('');
+}
+function avShow() {
+  var a = AV.list[AV.i], box = document.getElementById('popbox'), n = AV.list.length, anN = anMine().length, last = AV.i === n - 1, h = avMe();
+  var seen = ctLoad(avSeenKey(h)); seen[a.id] = 1; ctSave(avSeenKey(h), seen);
+  var dots = n > 1 || anN ? '<div class="av-dots" aria-hidden="true">' + AV.list.concat(anN ? [0] : []).map(function (x, i) { return '<span' + (i === AV.i ? ' class="on"' : '') + '></span>'; }).join('') + '</div>' : '';
+  var next = last ? (anN ? 'Ver anuncios' : 'Listo') : 'Siguiente';
+  var top, go;
+  if (a.k === 'nivel') {
+    var c = PR_LV[a.a] || PR_LV.Junior;
+    top = '<div class="av-top" style="background:linear-gradient(180deg,' + c[0] + ' 0%,#fff 100%)">' + avConfetti() +
+      '<span class="av-ic" style="background:' + c[2] + '">' + AV_UP + '</span><p class="av-k" style="color:' + c[1] + '">Nuevo nivel</p><h3 class="dsp" id="av-t">Ahora eres ' + a.a + '</h3>' +
+      '<p class="av-p">' + (a.por === 'ciclo' ? 'Subiste de ' + a.de + ' al empezar el ' + a.ciclo + '.' : 'Un profesor te pasó de ' + a.de + ' a ' + a.a + '.') + ' Ya ves los temas de tu nivel y compites en el ranking ' + a.a + '.</p></div>';
+    go = '<a class="btn ghost" href="#/training" data-av-go>Ver mis temas</a>';
+  } else {
+    top = '<div class="av-top" style="background:linear-gradient(180deg,#FFF7E0 0%,#fff 100%)"><span class="av-art">' + (LOGRO_ART[a.art] || '') + '</span><p class="av-k" style="color:#7A4B00">Logro entregado por ' + prEsc(a.by) + '</p><h3 class="dsp" id="av-t">' + prEsc(a.name) + '</h3>' +
+      (a.msg ? '<blockquote class="av-q">"' + prEsc(a.msg) + '"<small>' + prEsc(a.by) + ', ' + lgDate(a.at) + '</small></blockquote>' : '') + '</div>';
+    go = '<a class="btn ghost" href="#/logros" data-av-go>Ver en Logros</a>';
+  }
+  box.classList.add('an'); box.classList.add('av');
+  box.innerHTML = '<div class="av-card" role="group" aria-labelledby="av-t">' + top + '<div class="av-foot">' + dots +
+    '<div class="av-acts">' + go + '<button type="button" class="btn" data-av-next>' + next + '</button></div>' +
+    (n > 1 || anN ? '<small class="av-left">' + (AV.i + 1) + ' de ' + n + (n === 1 ? ' aviso' : ' avisos') + (anN ? ', luego ' + (anN === 1 ? 'el anuncio' : 'los ' + anN + ' anuncios') : '') + '</small>' : '') + '</div></div>';
+  document.getElementById('pop').classList.add('open');
+  avPill();
+  var b = box.querySelector('[data-av-next]'); if (b) b.focus();
+}
+// la píldora baja su contador a medida que abres avisos
+function avPill() {
+  var pill = document.querySelector('.anb'); if (!pill) return;
+  var seen = anSeen(), nw = anMine().filter(function (x) { return !seen[x.id]; }).length + avMine().length, l = pill.querySelector('.pdl');
+  if (!nw) { if (l) l.remove(); return; }
+  if (!l) { l = document.createElement('span'); l.className = 'pdl'; pill.querySelector('b').after(l); }
+  l.textContent = nw + (nw === 1 ? ' nuevo' : ' nuevos');
+}
+document.addEventListener('click', function (e) {
+  if (e.target.closest('[data-av-next]')) {
+    if (AV.i < AV.list.length - 1) { AV.i++; return avShow(); }
+    if (anMine().length) return anList2();
+    document.getElementById('pop').classList.remove('open'); document.getElementById('popbox').classList.remove('an', 'av'); return;
+  }
+  if (e.target.closest('[data-av-go]')) { document.getElementById('pop').classList.remove('open'); document.getElementById('popbox').classList.remove('an', 'av'); }
+});
+
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var bx = document.getElementById('popbox'); if (bx) bx.classList.remove('an', 'av', 'ctd'); } });
+
 // --- eventos de anuncios ---
 document.addEventListener('click', function (e) {
   if (e.target.closest('[data-an-open]')) return anOpen();
-  if (e.target.id === 'pclose' || e.target.id === 'pop') { var bx = document.getElementById('popbox'); if (bx) bx.classList.remove('an'); }
+  if (e.target.id === 'pclose' || e.target.id === 'pop') { var bx = document.getElementById('popbox'); if (bx) bx.classList.remove('an', 'av'); }
   if (!document.querySelector('.pr-page')) return;
   var b;
   if ((b = e.target.closest('[data-an-prev]'))) { AN.prev = b.dataset.anPrev; return anRender('prev', '[data-an-prev="' + AN.prev + '"]'); }
@@ -874,4 +1025,651 @@ document.addEventListener('change', function (e) {
     AN.err = ''; anRender('comp prev', '[data-an-aud="' + k + '"]');
   } else if (el.matches('[data-an-when]')) { AN.when = el.value; if (AN.when === 'fecha' && !AN.at) AN.at = anIsoDate(anAdd(1)) + 'T08:00'; anRender('comp', '#an-when'); }
   else if (el.matches('[data-an-until]')) { AN.until = el.value; if (AN.until === 'fecha' && !AN.untilDate) AN.untilDate = anIsoDate(anAdd(7)); anRender('comp', '#an-until'); }
+});
+
+/* =====================================================================
+   CICLOS: verano, primer y segundo ciclo, uno detrás de otro (RF-CIC).
+   Provisional: viven en este navegador. Los cambios de nivel se guardan con el ciclo;
+   aplicarlos al empezar (ranking, niveles y avisos) viene en los siguientes pasos.
+   ===================================================================== */
+var CY = { form: null };
+var CY_TIPOS = [['verano', 'Verano', 'Enero y febrero'], ['primero', 'Primer ciclo', 'De marzo a julio'], ['segundo', 'Segundo ciclo', 'De agosto a diciembre']];
+var CY_NEXT = { Beginner: 'Junior', Junior: 'Senior', Senior: '' };
+var CY_YO = 'Rodo';
+// miembros que eligen opción al crear un ciclo (los profesores también: ser profesor solo da acceso al Panel)
+function cyMem() { return RK_MEM; }
+// fechas como texto AAAA-MM-DD, en hora local
+function cyAdd(iso, n) { var d = new Date(iso + 'T12:00'); d.setDate(d.getDate() + n); return anIsoDate(d); }
+function cyDiff(a, b) { return Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5); }
+function cyFecha(iso, conAnio) { var p = iso.split('-'); return +p[2] + ' de ' + PR_MES[+p[1] - 1] + (conAnio || +p[0] !== new Date().getFullYear() ? ' de ' + p[0] : ''); }
+function cyData() {
+  var v = null; try { v = JSON.parse(localStorage.getItem('gpc:ciclos') || 'null'); } catch (e) {}
+  if (!v || !Array.isArray(v.list)) {
+    // la historia del grupo hasta hoy, y una solicitud de otro profesor para mostrar cómo se aprueba
+    v = { list: [
+      { id: 'c1', tipo: 'verano', anio: 2026, ini: '2026-01-05', fin: '2026-03-01', ops: {}, hechos: { up: 0, off: 0 } },
+      { id: 'c2', tipo: 'primero', anio: 2026, ini: '2026-03-02', fin: '2026-08-16', ops: {}, hechos: { up: 2, off: 0 } },
+      { id: 'c3', tipo: 'segundo', anio: 2026, ini: '2026-08-17', fin: '2027-01-03', ops: { Chatito17: 'up', Jean_Pool: 'up', AleeAsto: 'up', marco_dp: 'off' }, hechos: { up: 3, off: 1 } }
+    ], sol: [{ id: 's1', cid: 'c2', by: 'Hymsly', at: anIsoDate(anAdd(-2)) }] };
+    cySave(v);
+  }
+  return v;
+}
+function cySave(v) { ctSave('gpc:ciclos', v); }
+function cyName(c) { return CY_TIPOS.filter(function (t) { return t[0] === c.tipo; })[0][1] + ' ' + c.anio; }
+function cySorted(v) { return v.list.slice().sort(function (a, b) { return a.ini < b.ini ? -1 : 1; }); }
+// el actual es el último que ya empezó; sigue vigente hasta que empiece el siguiente (RF-CIC-03)
+function cyStatus(v) {
+  var today = lgToday(), all = cySorted(v), cur = null, next = null;
+  all.forEach(function (c) { if (c.ini <= today) cur = c; else if (!next) next = c; });
+  return { all: all, cur: cur, next: next, first: all[0], today: today };
+}
+function cyState(c, S) { return S.cur && c.id === S.cur.id ? 'actual' : c.ini > S.today ? 'proximo' : 'pasado'; }
+// fin que se muestra: el guardado o, si no tiene, el día antes de que empiece el siguiente
+function cyEnd(c, S) {
+  if (c.fin) return c.fin;
+  var i = S.all.indexOf(c), nx = S.all[i + 1];
+  return nx ? cyAdd(nx.ini, -1) : null;
+}
+function cyCounts(ops) {
+  var c = { keep: 0, up: 0, off: 0 };
+  cyMem().forEach(function (m) { c[ops[m[0]] || 'keep']++; });
+  return c;
+}
+function cyPendiente(v, cid) { return v.sol.filter(function (s) { return s.cid === cid; })[0]; }
+function cyPlural(n, uno, varios) { return n + ' ' + (n === 1 ? uno : varios); }
+
+// --- vista general: línea de tiempo ---
+function cyReqs(v, S) {
+  if (!v.sol.length) return '';
+  return '<section class="pr-card cy-reqs" aria-labelledby="cy-rq"><h2 class="pr-dsp" id="cy-rq">Solicitudes de eliminación</h2>' + v.sol.map(function (s) {
+    var c = v.list.filter(function (x) { return x.id === s.cid; })[0]; if (!c) return '';
+    var i = S.all.indexOf(c), prev = S.all[i - 1];
+    if (s.by === CY_YO) return '<div class="cy-req mine"><p>Pediste eliminar el <b>' + cyName(c) + '</b>. Espera la aprobación de otro profesor.</p><button type="button" class="pr-btn ghost lg-danger" data-cy-unreq="' + s.id + '">Cancelar solicitud</button></div>';
+    return '<div class="cy-req"><p><b>' + prEsc(s.by) + '</b> pidió eliminar el <b>' + cyName(c) + '</b> el ' + cyFecha(s.at) + '. Si lo apruebas, lo resuelto en ese ciclo se suma al ' + (prev ? cyName(prev) : 'ciclo anterior') +
+      ' y se deshacen sus cambios de nivel' + (c.hechos && (c.hechos.up || c.hechos.off) ? ' (' + [c.hechos.up ? cyPlural(c.hechos.up, 'subida', 'subidas') : '', c.hechos.off ? cyPlural(c.hechos.off, 'desactivación', 'desactivaciones') : ''].filter(Boolean).join(' y ') + ')' : '') + '.</p>' +
+      '<button type="button" class="pr-btn dark" data-cy-approve="' + s.id + '">Aprobar eliminación</button></div>';
+  }).join('') + '</section>';
+}
+function cyLine(v, S) {
+  var items = S.all.map(function (c) {
+    var st = cyState(c, S), end = cyEnd(c, S), pend = cyPendiente(v, c.id);
+    var fechas = end ? cyFecha(c.ini) + ' al ' + cyFecha(end) : 'Desde el ' + cyFecha(c.ini);
+    var extra = pend ? 'Eliminación pendiente' : st === 'actual' ? (end && end >= S.today ? 'Quedan ' + cyPlural(cyDiff(S.today, end), 'día', 'días') : 'Sigue hasta que empiece el próximo')
+      : st === 'proximo' ? (c.fin ? 'Empieza en ' + cyPlural(cyDiff(S.today, c.ini), 'día', 'días') : 'Sin fecha de fin') : c === S.first ? 'Primer ciclo del grupo' : '';
+    return '<li class="cy-it ' + st + '"><span class="cy-dot" aria-hidden="true"></span><div class="cy-box"><span class="cy-tag">' + { actual: 'Actual', proximo: 'Próximo', pasado: 'Pasado' }[st] + '</span><b>' + cyName(c) + '</b><span>' + fechas + '</span>' + (extra ? '<small>' + extra + '</small>' : '') + '</div></li>';
+  }).join('');
+  var hay = !!S.next;
+  return '<section class="pr-card" aria-labelledby="cy-ln"><div class="pr-th"><h2 class="pr-dsp" id="cy-ln">Línea de ciclos</h2><span class="cy-new">' + (hay ? '<small>Ya hay un ciclo próximo</small><button type="button" class="pr-btn" disabled>Crear ciclo</button>' : '<a class="pr-btn dark" href="#/panel/ciclos/nuevo">Crear ciclo</a>') + '</span></div>' +
+    '<ol class="cy-line">' + items + '</ol></section>';
+}
+function cyCards(v, S) {
+  var c = S.cur, h = '';
+  if (c) {
+    var end = cyEnd(c, S), pend = cyPendiente(v, c.id), hechos = c.hechos || { up: 0, off: 0 };
+    var resta = end && end >= S.today ? 'Quedan ' + cyPlural(cyDiff(S.today, end), 'día', 'días') : 'Sigue vigente';
+    h += '<section class="pr-card" aria-labelledby="cy-ac"><div class="pr-th"><h2 class="pr-dsp" id="cy-ac">Ciclo actual</h2><span class="cy-left">' + resta + '</span></div>' +
+      '<p class="cy-p"><b>' + cyName(c) + '</b>, ' + (end ? 'del ' + cyFecha(c.ini) + ' al ' + cyFecha(end) : 'desde el ' + cyFecha(c.ini) + ', sin fecha de fin: sigue hasta que empiece el próximo') + '. El ranking se reinició el ' + cyFecha(c.ini) + '.</p>' +
+      '<div class="cy-nums"><div><b>' + cyMem().length + '</b><span>miembros activos</span></div><div><b>' + hechos.up + '</b><span>subieron de nivel</span></div><div><b>' + hechos.off + '</b><span>' + (hechos.off === 1 ? 'desactivado' : 'desactivados') + '</span></div></div>' +
+      (c === S.first ? '<p class="lg-note">Es el primer ciclo del grupo: no se puede eliminar.</p>' : pend ? '<p class="lg-note">Tiene una solicitud de eliminación pendiente.</p>' : '<button type="button" class="pr-btn ghost lg-danger cy-del" data-cy-req="' + c.id + '">Solicitar eliminación</button>') + '</section>';
+  }
+  var n = S.next;
+  if (n) {
+    var k = cyCounts(n.ops || {});
+    h += '<section class="pr-card cy-next" aria-labelledby="cy-nx"><div class="pr-th"><h2 class="pr-dsp" id="cy-nx">Próximo ciclo</h2><span class="cy-soon">Empieza en ' + cyPlural(cyDiff(S.today, n.ini), 'día', 'días') + '</span></div>' +
+      '<p class="cy-p"><b>' + cyName(n) + '</b>, ' + (n.fin ? 'del ' + cyFecha(n.ini) + ' al ' + cyFecha(n.fin) : 'desde el ' + cyFecha(n.ini) + ', sin fecha de fin. Sigue vigente hasta que empiece el siguiente') + '.</p>' +
+      '<div class="cy-chips"><span><b>' + k.keep + '</b> mantienen su nivel</span><span class="up"><b>' + k.up + '</b> ' + (k.up === 1 ? 'sube' : 'suben') + '</span><span class="off"><b>' + k.off + '</b> ' + (k.off === 1 ? 'se desactiva' : 'se desactivan') + '</span></div>' +
+      '<p class="lg-note">Al empezar se reinicia el ranking y cada miembro que sube recibe un aviso con su nuevo nivel.</p>' +
+      '<div class="cy-acts"><a class="pr-btn dark" href="#/panel/ciclos/editar">Editar</a><button type="button" class="pr-btn ghost lg-danger" data-cy-cancel="' + n.id + '">Cancelar ciclo</button></div></section>';
+  } else {
+    h += '<section class="pr-card cy-next none" aria-labelledby="cy-nx"><h2 class="pr-dsp" id="cy-nx">Próximo ciclo</h2><p class="cy-p">Todavía no hay uno. Créalo antes de que termine el actual para decidir quién sube de nivel.</p><a class="pr-btn dark" href="#/panel/ciclos/nuevo">Crear ciclo</a></section>';
+  }
+  return '<div class="cy-two">' + h + '</div>';
+}
+function cyList() {
+  var v = cyData(), S = cyStatus(v);
+  return '<div class="pr-main cy-main">' + cyReqs(v, S) + cyLine(v, S) + cyCards(v, S) + '</div>';
+}
+
+// --- crear o editar el próximo ciclo ---
+function cyFormStart(edit) {
+  var v = cyData(), S = cyStatus(v), n = S.next;
+  if (edit && n) { CY.form = { edit: n.id, tipo: n.tipo, ini: n.ini, fin: n.fin || '', sinFin: !n.fin, ops: Object.assign({}, n.ops || {}), err: '' }; return; }
+  // el tipo que sigue al actual y la fecha que le toca
+  var order = ['verano', 'primero', 'segundo'], ct = S.cur ? order[(order.indexOf(S.cur.tipo) + 1) % 3] : 'verano';
+  var curEnd = S.cur && S.cur.fin;
+  CY.form = { edit: null, tipo: ct, ini: curEnd && curEnd >= S.today ? cyAdd(curEnd, 1) : cyAdd(S.today, 1), fin: '', sinFin: true, ops: {}, err: '' };
+}
+// si el actual tiene una fecha de fin que aún no llega, el nuevo empieza al día siguiente (RF-CIC-02)
+function cyIniFija(S) { var e = S.cur && S.cur.fin; return e && e >= S.today ? cyAdd(e, 1) : null; }
+function cyForm() {
+  var F = CY.form, v = cyData(), S = cyStatus(v), fija = cyIniFija(S);
+  if (fija) F.ini = fija;
+  var anio = +F.ini.slice(0, 4), name = CY_TIPOS.filter(function (t) { return t[0] === F.tipo; })[0][1] + ' ' + anio;
+  var tipos = CY_TIPOS.map(function (t) { return '<button type="button" role="radio" aria-checked="' + (t[0] === F.tipo) + '" data-cy-tipo="' + t[0] + '"><b>' + t[1] + '</b><small>' + t[2] + '</small></button>'; }).join('');
+  var ini = fija
+    ? '<input id="cy-ini" class="pr-in" type="text" readonly value="' + cyFecha(F.ini, true) + '"><small>El ciclo actual termina el ' + cyFecha(S.cur.fin, true) + ', así que este empieza al día siguiente.</small>'
+    : '<input id="cy-ini" class="pr-in" type="date" min="' + cyAdd(S.today, 1) + '" value="' + F.ini + '" data-cy-ini><small>' + (S.cur ? 'El ' + cyName(S.cur) + ' termina el día anterior.' : '') + '</small>';
+  var lv = ['Beginner', 'Junior', 'Senior'].map(function (L) {
+    var mem = cyMem().filter(function (m) { return m[2] === L; }), nx = CY_NEXT[L];
+    return '<div class="cy-lv"><div class="cy-lvh"><h3><i style="background:' + PR_LV[L][2] + '"></i>' + L + ' <small>' + cyPlural(mem.length, 'miembro', 'miembros') + '</small></h3>' +
+      (nx ? '<button type="button" class="pr-btn ghost sm cy-all" data-cy-all="' + L + '">Subir a todos a ' + nx + '</button>' : '') + '</div>' +
+      mem.map(function (m) {
+        var op = F.ops[m[0]] || 'keep', opts = [['keep', 'Mantener']].concat(nx ? [['up', 'Subir a ' + nx]] : []).concat([['off', 'Desactivar']]);
+        return '<div class="cy-m ' + op + '">' + prAv(m[0], L) + '<span class="cy-mn"><b>' + prEsc(m[0]) + '</b><small>' + m[1] + ' de rating</small></span>' +
+          '<div class="cy-seg" role="radiogroup" aria-label="Qué pasa con ' + prEsc(m[0]) + '">' + opts.map(function (o) {
+            return '<button type="button" role="radio" class="' + o[0] + '" aria-checked="' + (o[0] === op) + '" data-cy-op="' + prEsc(m[0]) + '|' + o[0] + '">' + o[1] + '</button>';
+          }).join('') + '</div></div>';
+      }).join('') + '</div>';
+  }).join('');
+  var k = cyCounts(F.ops);
+  return '<div class="pr-main cy-main cy-form">' +
+    '<section class="pr-card" aria-labelledby="cy-f1"><h2 class="pr-dsp" id="cy-f1">1. Tipo y fechas</h2>' +
+      '<div class="cy-tipos" role="radiogroup" aria-label="Tipo de ciclo">' + tipos + '</div>' +
+      '<div class="cy-dates"><div class="ct-fl"><label for="cy-ini">Empieza</label>' + ini + '</div>' +
+      '<div class="ct-fl"><label for="cy-fin">Termina (opcional)</label><input id="cy-fin" class="pr-in" type="date" value="' + (F.sinFin ? '' : F.fin) + '" min="' + cyAdd(F.ini, 1) + '"' + (F.sinFin ? ' disabled' : '') + ' data-cy-fin>' +
+        '<label class="cy-chk"><input type="checkbox" data-cy-sinfin' + (F.sinFin ? ' checked' : '') + '>Sin fecha de fin: sigue hasta que empiece el siguiente</label></div></div></section>' +
+    '<section class="pr-card" aria-labelledby="cy-f2"><div><h2 class="pr-dsp" id="cy-f2">2. ¿Qué pasa con cada miembro?</h2><p class="pr-sub cy-sub">Se aplica cuando empiece el ciclo. Hasta entonces puedes cambiarlo. Los profesores no aparecen aquí.</p></div>' + lv + '</section>' +
+    (F.err ? '<p class="ct-err" role="alert" id="cy-err">' + prEsc(F.err) + '</p>' : '') +
+    '<div class="cy-bar"><p><b>' + name + '</b>, desde el ' + cyFecha(F.ini) + '. ' + cyPlural(k.keep, 'mantiene', 'mantienen') + ' su nivel, ' + k.up + (k.up === 1 ? ' sube' : ' suben') + ' y ' + k.off + (k.off === 1 ? ' se desactiva' : ' se desactivan') + '.</p>' +
+      '<button type="button" class="pr-btn" data-cy-save>' + (F.edit ? 'Guardar cambios' : 'Crear ciclo') + '</button></div></div>';
+}
+function viewCiclos(sub) {
+  if (sub === 'nuevo' || sub === 'editar') {
+    var S = cyStatus(cyData());
+    if (sub === 'editar' && !S.next) sub = 'nuevo';
+    if (sub === 'nuevo' && S.next) { CY.form = null; return '<div class="pr-page">' + prHero('Ciclos', 'panel', '', true) + cyList() + '</div>'; }
+    if (!CY.form || (sub === 'editar') !== !!CY.form.edit) cyFormStart(sub === 'editar');
+    return '<div class="pr-page">' + '<header class="pr-hero"><a class="pr-back" href="#/panel/ciclos">' + PR_IC.prev + 'Ciclos</a><h1 class="pr-dsp">' + (sub === 'editar' ? 'Editar ciclo' : 'Crear ciclo') + '</h1>' +
+      '<svg viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">' + PR_MTN.panel + '<path d="M0 300 V292 Q360 280 720 292 T1440 288 V300Z" fill="#F7F4FE"/></svg></header>' + '<div id="cy-body">' + cyForm() + '</div></div>';
+  }
+  CY.form = null;
+  return '<div class="pr-page">' + prHero('Ciclos', 'panel', '', true) + '<div id="cy-body">' + cyList() + '</div></div>';
+}
+function cyRender(focusSel) {
+  var b = document.getElementById('cy-body'); if (!b) return;
+  b.innerHTML = CY.form && /ciclos\/(nuevo|editar)/.test(location.hash) ? cyForm() : cyList();
+  if (focusSel) { var f = document.querySelector(focusSel); if (f) f.focus(); }
+}
+function cySaveForm() {
+  var F = CY.form, v = cyData(), S = cyStatus(v), fija = cyIniFija(S);
+  var ini = fija || F.ini, fin = F.sinFin ? null : F.fin || null;
+  if (!ini || ini <= S.today) { F.err = 'Elige una fecha de inicio a partir de mañana.'; return cyRender('#cy-ini'); }
+  if (!F.sinFin && !fin) { F.err = 'Elige la fecha de fin o marca "Sin fecha de fin".'; return cyRender('#cy-fin'); }
+  if (fin && fin <= ini) { F.err = 'La fecha de fin tiene que ser después del inicio.'; return cyRender('#cy-fin'); }
+  if (!F.edit && S.next) { F.err = 'Ya hay un ciclo próximo. Edítalo o cancélalo.'; return cyRender(); }
+  var ops = {}; Object.keys(F.ops).forEach(function (h) { if (F.ops[h] !== 'keep') ops[h] = F.ops[h]; });
+  var row = { id: F.edit || 'c' + Date.now().toString(36), tipo: F.tipo, anio: +ini.slice(0, 4), ini: ini, fin: fin, ops: ops, hechos: { up: 0, off: 0 } };
+  if (F.edit) v.list = v.list.map(function (c) { return c.id === F.edit ? row : c; });
+  else {
+    // el ciclo actual se cierra el día antes de que empiece el nuevo
+    if (S.cur && (!S.cur.fin || S.cur.fin < S.today)) S.cur.fin = cyAdd(ini, -1);
+    v.list.push(row);
+  }
+  cySave(v);
+  var wasEdit = !!F.edit; CY.form = null;
+  location.hash = '#/panel/ciclos';
+  ctToast(wasEdit ? 'Guardaste los cambios del ' + cyName(row) + '.' : 'Creaste el ' + cyName(row) + '. Empieza el ' + cyFecha(ini) + '.');
+}
+// eliminar un ciclo que ya empezó: lo resuelto se suma al anterior y se deshacen sus cambios de nivel (RF-CIC-08 y 11)
+function cyDelete(v, cid) {
+  var S = cyStatus(v), c = v.list.filter(function (x) { return x.id === cid; })[0]; if (!c) return null;
+  var i = S.all.indexOf(c), prev = S.all[i - 1], nx = S.all[i + 1];
+  if (prev) prev.fin = nx ? cyAdd(nx.ini, -1) : null;
+  v.list = v.list.filter(function (x) { return x.id !== cid; });
+  v.sol = v.sol.filter(function (s) { return s.cid !== cid; });
+  return { c: c, prev: prev };
+}
+
+// --- eventos de ciclos ---
+document.addEventListener('click', function (e) {
+  if (!document.getElementById('cy-body')) return;
+  var b, v;
+  if ((b = e.target.closest('[data-cy-tipo]'))) { CY.form.tipo = b.dataset.cyTipo; return cyRender('[data-cy-tipo="' + CY.form.tipo + '"]'); }
+  if ((b = e.target.closest('[data-cy-op]'))) { var p = b.dataset.cyOp.split('|'); CY.form.ops[p[0]] = p[1]; return cyRender('[data-cy-op="' + b.dataset.cyOp.replace(/"/g, '\\"') + '"]'); }
+  if ((b = e.target.closest('[data-cy-all]'))) { cyMem().forEach(function (m) { if (m[2] === b.dataset.cyAll) CY.form.ops[m[0]] = 'up'; }); return cyRender('[data-cy-all="' + b.dataset.cyAll + '"]'); }
+  if (e.target.closest('[data-cy-save]')) { CY.form.err = ''; return cySaveForm(); }
+  if ((b = e.target.closest('[data-cy-req]'))) {
+    v = cyData(); var c = v.list.filter(function (x) { return x.id === b.dataset.cyReq; })[0];
+    if (!c || !confirm('¿Pedir que se elimine el ' + cyName(c) + '? Otro profesor tiene que aprobarlo.')) return;
+    v.sol.push({ id: 's' + Date.now().toString(36), cid: c.id, by: CY_YO, at: lgToday() }); cySave(v); cyRender();
+    return ctToast('Pediste eliminar el ' + cyName(c) + '. Falta que otro profesor lo apruebe.');
+  }
+  if ((b = e.target.closest('[data-cy-unreq]'))) {
+    v = cyData(); v.sol = v.sol.filter(function (s) { return s.id !== b.dataset.cyUnreq; }); cySave(v); cyRender();
+    return ctToast('Cancelaste la solicitud de eliminación.');
+  }
+  if ((b = e.target.closest('[data-cy-approve]'))) {
+    v = cyData(); var s = v.sol.filter(function (x) { return x.id === b.dataset.cyApprove; })[0]; if (!s) return;
+    var cc = v.list.filter(function (x) { return x.id === s.cid; })[0];
+    if (!cc || !confirm('¿Eliminar el ' + cyName(cc) + '? Lo resuelto se suma al ciclo anterior y se deshacen sus cambios de nivel. No se puede deshacer.')) return;
+    var r = cyDelete(v, s.cid); cySave(v); cyRender();
+    return ctToast('Eliminaste el ' + cyName(r.c) + (r.prev ? '. Su progreso se sumó al ' + cyName(r.prev) + '.' : '.'));
+  }
+  if ((b = e.target.closest('[data-cy-cancel]'))) {
+    v = cyData(); var n = v.list.filter(function (x) { return x.id === b.dataset.cyCancel; })[0];
+    if (!n || !confirm('¿Cancelar el ' + cyName(n) + '? Todavía no empezó, así que no cambia nada para los miembros.')) return;
+    v.list = v.list.filter(function (x) { return x.id !== n.id; }); cySave(v); cyRender();
+    return ctToast('Cancelaste el ' + cyName(n) + '.');
+  }
+});
+document.addEventListener('change', function (e) {
+  var el = e.target; if (!el.matches || !CY.form || !document.getElementById('cy-body')) return;
+  if (el.matches('[data-cy-ini]')) { CY.form.ini = el.value; CY.form.err = ''; cyRender('#cy-ini'); }
+  else if (el.matches('[data-cy-fin]')) { CY.form.fin = el.value; CY.form.err = ''; cyRender('#cy-fin'); }
+  else if (el.matches('[data-cy-sinfin]')) { CY.form.sinFin = el.checked; CY.form.err = ''; cyRender(el.checked ? '[data-cy-sinfin]' : '#cy-fin'); }
+});
+
+/* =====================================================================
+   MIEMBROS: cuentas por aceptar, recuperación de contraseña y gestión de cada miembro (RF-MIE).
+   Provisional: los cambios viven en este navegador y se aplican sobre la lista de prueba RK_MEM,
+   así el ranking y las demás pantallas los ven (un desactivado sale de todas).
+   ===================================================================== */
+var GM = { sel: null, q: '', lv: {}, shown: {}, ing: '', nivel: '' };
+var GM_BASE = RK_MEM.map(function (m) { return m.slice(); });
+var GM_NOM = { Rodo: 'Rodo', Hymsly: 'Hymsly', div4_enjoyer: 'Sebastián A.', SirNathaN: 'Nathan R.', ghostrider101218: 'Gonzalo R.', Jean_Pool: 'Jean P.', adws: 'Adriana W.', Chatito17: 'Andrés T.', _matjavi_: 'Mateo J.', vannana: 'Vanessa N.', AleeAsto: 'Alejandra A.', 'zayd.ayasta.dos': 'Zayd A.', lu_mendoza: 'Lucía M.', valeq: 'Valeria Q.', brunoUPC: 'Bruno U.', dieguito_ac: 'Diego A.', paocpp: 'Paola C.', renato_v: 'Renato V.', nicol_q: 'Nicol Q.', marco_dp: 'Marco D.' };
+var GM_ING = { div4_enjoyer: '2025-03-12', SirNathaN: '2025-03-12', ghostrider101218: '2025-08-18', adws: '2025-08-18', _matjavi_: '2025-08-18', lu_mendoza: '2026-08-17', dieguito_ac: '2026-03-02', paocpp: '2026-03-02', renato_v: '2026-08-17', nicol_q: '2026-11-03' };
+function gmData() {
+  var v = null; try { v = JSON.parse(localStorage.getItem('gpc:miembros') || 'null'); } catch (e) {}
+  if (!v || !v.over) {
+    v = {
+      pend: [
+        { h: 'vrojas_cp', nom: 'Valeria Rojas', mail: 'u202310245@upc.edu.pe', r: 1120, at: anIsoDate(anAdd(-2)) },
+        { h: 'dsalas', nom: 'Diego Salas', mail: 'dsalas@upc.edu.pe', r: 1410, at: anIsoDate(anAdd(-1)) },
+        { h: 'piero.hz', nom: 'Piero Huamán', mail: 'u202410033@upc.edu.pe', r: 890, at: lgToday() }
+      ],
+      rec: [{ h: 'valeq', mail: 'valeq@upc.edu.pe', at: anIsoLocal(anAdd(0)).slice(0, 11) + '10:12' }],
+      // marco_dp quedó desactivado al empezar el Segundo ciclo 2026
+      added: [['marco_dp', 1318, 'Junior', 0, 0, 0]], over: { marco_dp: { off: true, ing: '2026-01-05' } },
+      // contraseña temporal que brunoUPC no usó a tiempo: ya caducó
+      temp: { brunoUPC: { code: 'K7QM-x4pa', at: Date.now() - 2 * 864e5 } }
+    };
+    gmSave(v);
+  }
+  if (!v.temp) v.temp = {};
+  return v;
+}
+function gmSave(v) { ctSave('gpc:miembros', v); }
+// todos los miembros con cuenta (activos y desactivados), con su nivel y estado actuales
+function gmAll() {
+  var v = gmData();
+  return GM_BASE.concat(v.added).filter(function (m) { return !(v.over[m[0]] || {}).deleted; }).map(function (m) {
+    var o = v.over[m[0]] || {};
+    return { h: m[0], r: m[1], lv: o.lv || m[2], off: !!o.off, ing: o.ing || GM_ING[m[0]] || '2026-01-05', nom: o.nom || GM_NOM[m[0]] || m[0], row: m };
+  });
+}
+// los cambios llegan al resto de la página: niveles nuevos, aceptados y desactivados
+function gmApply() {
+  var act = gmAll().filter(function (x) { return !x.off; }).map(function (x) { var r = x.row.slice(); r[2] = x.lv; return r; });
+  RK_MEM.length = 0; act.forEach(function (r) { RK_MEM.push(r); });
+}
+function gmPorAtender() { var v = gmData(); return v.pend.length + v.rec.length; }
+function gmRank(r) { var k = GPC.rankOf(r); return '<span style="color:' + k.color + '">' + k.name + ' ' + r + '</span>'; }
+function gmCode() { var a = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789', s = ''; for (var i = 0; i < 8; i++) s += a[Math.floor(Math.random() * a.length)]; return s.slice(0, 4) + '-' + s.slice(4); }
+
+function gmInbox() {
+  var v = gmData();
+  var shown = Object.keys(GM.shown).map(function (h) {
+    var p = GM.shown[h];
+    return '<div class="gm-in done"><span class="gm-tg rec">Contraseña temporal</span><p><b>' + prEsc(p.nom) + ' <span class="gm-h">' + prEsc(h) + '</span></b><small>Dásela en persona o por mensaje. Caduca ' + p.exp + ' si no la usa. Solo se muestra esta vez.</small></p>' +
+      '<code class="gm-code">' + p.code + '</code><button type="button" class="pr-btn" data-gm-copy="' + prEsc(h) + '">Copiar</button><button type="button" class="pr-btn ghost" data-gm-ok="' + prEsc(h) + '">Listo</button></div>';
+  }).join('');
+  var pend = v.pend.map(function (p) {
+    var lv = GM.lv[p.h] || (p.r >= 1600 ? 'Senior' : p.r >= 1300 ? 'Junior' : 'Beginner');
+    return '<div class="gm-in"><span class="gm-tg">Cuenta nueva</span><p><b>' + prEsc(p.nom) + ' <span class="gm-h">' + prEsc(p.h) + '</span></b><small>' + prEsc(p.mail) + ', ' + gmRank(p.r) + ', se registró ' + (p.at === lgToday() ? 'hoy' : 'el ' + cyFecha(p.at)) + '</small></p>' +
+      '<label class="pr-sr" for="gm-lv-' + prEsc(p.h) + '">Nivel para ' + prEsc(p.h) + '</label><select id="gm-lv-' + prEsc(p.h) + '" class="pr-in gm-sel" data-gm-lv="' + prEsc(p.h) + '">' + ['Beginner', 'Junior', 'Senior'].map(function (l) { return '<option' + (l === lv ? ' selected' : '') + '>' + l + '</option>'; }).join('') + '</select>' +
+      '<button type="button" class="pr-btn ghost lg-danger" data-gm-rej="' + prEsc(p.h) + '">Rechazar</button><button type="button" class="pr-btn dark" data-gm-acc="' + prEsc(p.h) + '">Aceptar</button></div>';
+  }).join('');
+  var rec = v.rec.map(function (s) {
+    var m = gmAll().filter(function (x) { return x.h === s.h; })[0];
+    return '<div class="gm-in rec"><span class="gm-tg rec">Olvidó su contraseña</span><p><b>' + prEsc(m ? m.nom : s.h) + ' <span class="gm-h">' + prEsc(s.h) + '</span></b><small>' + prEsc(s.mail) + ', lo pidió ' + (s.at.slice(0, 10) === lgToday() ? 'hoy a las ' + s.at.slice(11) : 'el ' + cyFecha(s.at.slice(0, 10))) + '</small></p>' +
+      '<button type="button" class="pr-btn dark" data-gm-pass="' + prEsc(s.h) + '">Generar contraseña temporal</button></div>';
+  }).join('');
+  var body = shown + pend + rec;
+  return '<h2 class="pr-dsp">Por atender</h2>' + (body ? body + (pend ? '<p class="lg-note">Al aceptar, la fecha de ingreso es hoy. Puedes corregirla después en la ficha del miembro.</p>' : '') : '<p class="pr-empty">No hay nada pendiente.</p>');
+}
+function gmTable() {
+  var q = GM.q.trim().toLowerCase(), all = gmAll(), list = all.filter(function (m) { return !q || m.h.toLowerCase().indexOf(q) >= 0 || m.nom.toLowerCase().indexOf(q) >= 0; });
+  var rows = list.map(function (m) {
+    var on = m.h === GM.sel;
+    return '<button type="button" class="gm-row' + (on ? ' on' : '') + (m.off ? ' off' : '') + '" data-gm-sel="' + prEsc(m.h) + '" aria-pressed="' + on + '"><span class="gm-who"><b>' + prEsc(m.h) + '</b><small>' + prEsc(m.nom) + (rkIsProf(m.h) ? ', profesor' : '') + '</small></span>' +
+      '<span class="gm-lv"><i style="background:' + PR_LV[m.lv][2] + '"></i>' + m.lv + '</span><span class="gm-ing">' + cyFecha(m.ing, true) + '</span><span class="gm-st">' + (m.off ? 'Desactivado' : 'Activo') + '</span></button>';
+  }).join('');
+  return '<div class="pr-th"><h2 class="pr-dsp">Todos los miembros</h2><label class="pr-sr" for="gm-q">Buscar miembro</label><input id="gm-q" class="pr-in gm-q" type="search" placeholder="Buscar por handle" value="' + prEsc(GM.q) + '" data-gm-q></div>' +
+    '<div class="gm-hd"><span>Miembro</span><span>Nivel</span><span>Ingreso</span><span>Estado</span></div>' + (rows || '<p class="pr-empty">Nadie coincide con la búsqueda.</p>');
+}
+function gmFicha() {
+  var m = gmAll().filter(function (x) { return x.h === GM.sel; })[0];
+  if (!m) return '<p class="pr-empty">Elige un miembro de la lista para ver su ficha.</p>';
+  var c = PR_LV[m.lv], nivel = GM.nivel || m.lv, ing = GM.ing || m.ing;
+  return '<div class="gm-fh"><span class="pr-av" style="background:' + c[0] + ';color:' + c[1] + '" aria-hidden="true">' + prEsc(m.h.replace(/^_+/, '').charAt(0).toUpperCase()) + '</span><div><h2 id="gm-f">' + prEsc(m.h) + '</h2><span>' + prEsc(m.nom) + ', ' + gmRank(m.r) + '</span></div></div>' +
+    (m.off ? '' : '<div class="ct-fl"><label for="gm-nv">Nivel</label><select id="gm-nv" class="pr-in" data-gm-nv>' + ['Beginner', 'Junior', 'Senior'].map(function (l) { return '<option' + (l === nivel ? ' selected' : '') + '>' + l + '</option>'; }).join('') + '</select><small class="gm-hint">Si lo cambias, recibe un aviso con su nuevo nivel.</small></div>') +
+    '<div class="ct-fl"><label for="gm-ig">Fecha de ingreso</label><input id="gm-ig" class="pr-in" type="date" max="' + lgToday() + '" value="' + ing + '" data-gm-ig></div>' +
+    '<button type="button" class="pr-btn dark" data-gm-save>Guardar cambios</button>' +
+    (m.off
+      ? '<div class="gm-zone"><b>Cuenta desactivada</b><span>Si la reactivas, vuelve al ranking y solo cuenta lo que haga desde hoy. Eliminarla borra sus datos y libera su correo y su handle; sus duelos quedan en el historial de sus rivales.</span><div class="cy-acts"><button type="button" class="pr-btn gm-react" data-gm-react>Reactivar</button><button type="button" class="pr-btn ghost lg-danger" data-gm-del>Eliminar para siempre</button></div></div>'
+      : '<div class="gm-zone warn"><b>Desactivar cuenta</b><span>No podrá entrar, sale del ranking, de la Actividad del grupo, de los logros y de los anuncios. Su perfil deja de mostrarse, pero sus datos se conservan.</span><button type="button" class="pr-btn lg-danger gm-off" data-gm-off>Desactivar</button></div>');
+}
+function gmBody() {
+  var all = gmAll(), on = all.filter(function (m) { return !m.off; }).length, n = gmPorAtender();
+  return '<p class="gm-sum">' + cyPlural(on, 'activo', 'activos') + ', ' + cyPlural(all.length - on, 'desactivado', 'desactivados') + '.' + (n ? ' <b>' + (n === 1 ? '1 cosa por atender.' : n + ' cosas por atender.') + '</b>' : '') + '</p>' +
+    '<section class="pr-card gm-inbox" id="gm-inbox" aria-label="Por atender">' + gmInbox() + '</section>' +
+    '<div class="gm-cols"><section class="pr-card gm-list" id="gm-list" aria-label="Todos los miembros">' + gmTable() + '</section>' +
+    '<aside class="pr-card gm-ficha" id="gm-ficha" aria-labelledby="gm-f">' + gmFicha() + '</aside></div>';
+}
+function viewMiembros() {
+  if (!GM.sel) GM.sel = (gmAll()[0] || {}).h;
+  return '<div class="pr-page">' + prHero('Miembros', 'panel', '', true) + '<div class="pr-main gm-main" id="gm-body">' + gmBody() + '</div></div>';
+}
+function gmRender(focusSel) {
+  var b = document.getElementById('gm-body'); if (!b) return;
+  b.innerHTML = gmBody();
+  if (focusSel) { var f = document.querySelector(focusSel); if (f) f.focus(); }
+}
+
+// --- eventos de miembros ---
+document.addEventListener('click', function (e) {
+  if (!document.getElementById('gm-body')) return;
+  var b, v = gmData(), h;
+  if ((b = e.target.closest('[data-gm-sel]'))) { GM.sel = b.dataset.gmSel; GM.ing = ''; GM.nivel = ''; gmRender('[data-gm-sel="' + GM.sel + '"]'); var f = document.getElementById('gm-ficha'); if (f && window.innerWidth < 900) f.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if ((b = e.target.closest('[data-gm-acc]'))) {
+    h = b.dataset.gmAcc; var p = v.pend.filter(function (x) { return x.h === h; })[0]; if (!p) return;
+    var lv = GM.lv[h] || (p.r >= 1600 ? 'Senior' : p.r >= 1300 ? 'Junior' : 'Beginner');
+    v.pend = v.pend.filter(function (x) { return x.h !== h; });
+    v.added.push([h, p.r, lv, 0, 0, 0]); v.over[h] = { ing: lgToday(), nom: p.nom };
+    gmSave(v); gmApply(); gmRender(); return ctToast('Aceptaste a ' + h + ' como ' + lv + '. Ya puede entrar.');
+  }
+  if ((b = e.target.closest('[data-gm-rej]'))) {
+    h = b.dataset.gmRej; if (!confirm('¿Rechazar la cuenta de ' + h + '? Se elimina y su correo y su handle quedan libres.')) return;
+    v.pend = v.pend.filter(function (x) { return x.h !== h; }); gmSave(v); gmRender();
+    return ctToast('Rechazaste la cuenta de ' + h + '.');
+  }
+  if ((b = e.target.closest('[data-gm-pass]'))) {
+    h = b.dataset.gmPass; var m = gmAll().filter(function (x) { return x.h === h; })[0];
+    var exp = new Date(Date.now() + 864e5);
+    GM.shown[h] = { code: gmCode(), nom: m ? m.nom : h, exp: 'mañana a las ' + anPad(exp.getHours()) + ':' + anPad(exp.getMinutes()) };
+    v.temp[h] = { code: GM.shown[h].code, at: Date.now() };
+    v.rec = v.rec.filter(function (x) { return x.h !== h; }); gmSave(v); gmRender('[data-gm-copy="' + h + '"]'); return;
+  }
+  if ((b = e.target.closest('[data-gm-copy]'))) {
+    var code = (GM.shown[b.dataset.gmCopy] || {}).code;
+    if (code && navigator.clipboard) navigator.clipboard.writeText(code).catch(function () {});
+    return ctToast('Copiaste la contraseña temporal.');
+  }
+  if ((b = e.target.closest('[data-gm-ok]'))) { delete GM.shown[b.dataset.gmOk]; return gmRender(); }
+  if (e.target.closest('[data-gm-save]')) {
+    var cur = gmAll().filter(function (x) { return x.h === GM.sel; })[0]; if (!cur) return;
+    var nv = GM.nivel || cur.lv, ig = GM.ing || cur.ing;
+    if (!ig || ig > lgToday()) return ctToast('La fecha de ingreso no puede ser después de hoy.');
+    var o = v.over[cur.h] || (v.over[cur.h] = {}); var cambioNivel = nv !== cur.lv;
+    o.lv = nv; o.ing = ig; gmSave(v); gmApply(); GM.nivel = ''; GM.ing = ''; gmRender();
+    if (cambioNivel) {
+      // aviso de nuevo nivel para el miembro: reemplaza al que no haya abierto
+      var avs = (lgArr('gpc:avisos') || []).filter(function (x) { return x.h !== cur.h; });
+      avs.push({ id: 'pf-' + cur.h + '-' + Date.now(), h: cur.h, de: cur.lv, a: nv, at: lgToday() }); ctSave('gpc:avisos', avs);
+    }
+    return ctToast(cambioNivel ? cur.h + ' ahora es ' + nv + '. Recibirá un aviso con su nuevo nivel.' : 'Guardaste los cambios de ' + cur.h + '.');
+  }
+  if (e.target.closest('[data-gm-off]')) {
+    if (!confirm('¿Desactivar la cuenta de ' + GM.sel + '? No podrá entrar y sale del ranking, pero sus datos se conservan.')) return;
+    (v.over[GM.sel] || (v.over[GM.sel] = {})).off = true; gmSave(v); gmApply(); gmRender();
+    return ctToast('Desactivaste a ' + GM.sel + '.');
+  }
+  if (e.target.closest('[data-gm-react]')) {
+    (v.over[GM.sel] || (v.over[GM.sel] = {})).off = false; gmSave(v); gmApply(); gmRender();
+    return ctToast('Reactivaste a ' + GM.sel + '. En el ranking cuenta desde hoy.');
+  }
+  if (e.target.closest('[data-gm-del]')) {
+    if (!confirm('¿Eliminar para siempre la cuenta de ' + GM.sel + '? Se borran sus datos y su correo y su handle quedan libres. No se puede deshacer.')) return;
+    var gone = GM.sel; (v.over[gone] || (v.over[gone] = {})).deleted = true; gmSave(v); gmApply();
+    GM.sel = (gmAll()[0] || {}).h; gmRender(); return ctToast('Eliminaste la cuenta de ' + gone + '.');
+  }
+});
+document.addEventListener('input', function (e) {
+  if (!e.target.matches || !document.getElementById('gm-body')) return;
+  if (e.target.matches('[data-gm-q]')) { GM.q = e.target.value; var l = document.getElementById('gm-list'); if (l) { l.innerHTML = gmTable(); var q = document.getElementById('gm-q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
+});
+document.addEventListener('change', function (e) {
+  if (!e.target.matches || !document.getElementById('gm-body')) return;
+  if (e.target.matches('[data-gm-lv]')) GM.lv[e.target.dataset.gmLv] = e.target.value;
+  else if (e.target.matches('[data-gm-nv]')) GM.nivel = e.target.value;
+  else if (e.target.matches('[data-gm-ig]')) GM.ing = e.target.value;
+});
+gmApply();
+
+/* =====================================================================
+   PROBLEMA DEL DÍA del profesor (RF-PDD): un nivel a la vez, buscar candidatos y elegir el de mañana.
+   Provisional: los candidatos salen de una lista fija de problemas de Codeforces; donde dice "API"
+   iría la búsqueda real por tags y rating, quitando los que ya resolvió algún miembro del nivel.
+   ===================================================================== */
+var PD = { lv: 'Junior', draft: null, applied: null };
+var PD_RANGO = { Beginner: [800, 1100], Junior: [1200, 1500], Senior: [1600, 2000] };
+// temas por defecto mientras no haya temas avanzados en el ciclo (RF-PDD-04)
+function pdDef(lv) {
+  var av = ctAvOf(lv), ks = Object.keys(av).sort(function (a, b) { return av[a] < av[b] ? -1 : 1; }).filter(function (k) { return GPC.topics.some(function (t) { return t.id === k; }); });
+  return ks.length ? ks : pdTopics(lv).slice(0, 1).map(function (t) { return t.id; });
+}
+var PD_HOY = { Beginner: ['1850C', 'Word on the Paper', 800], Junior: ['1873E', 'Escape Plan', 1300], Senior: ['339D', 'Xenia and Bit Operations', 1700] };
+var PD_POOL = [
+  ['1742C', 'Stripes', 900, 'impl'], ['1703B', 'ICPC Balloons', 800, 'impl'], ['1791A', 'Codeforces Checking', 800, 'impl'], ['1760B', "Atilla's Favorite Problem", 800, 'impl'], ['1676B', 'Equal Candies', 800, 'impl'], ['1772A', 'A+B?', 800, 'impl'],
+  ['1760A', 'Medium Number', 800, 'math1'], ['1814A', 'Coins', 800, 'math1'], ['1475A', 'Odd Divisor', 900, 'math1'], ['1857A', 'Array Coloring', 800, 'math1'],
+  ['1399A', 'Remove Smallest', 800, 'sort'], ['1742B', 'Increasing', 800, 'sort'], ['1800A', 'Is It a Cat?', 800, 'str1'], ['1462B', "Last Year's Substring", 800, 'str1'],
+  ['1367B', 'Even Array', 800, 'greedy'], ['1360B', 'Honest Coach', 800, 'greedy'], ['313B', 'Ilya and Queries', 1100, 'prefix'], ['1520B', 'Ordinary Numbers', 800, 'brute'],
+  ['1201C', 'Maximum Median', 1400, 'bs'], ['702C', 'Cellular Network', 1500, 'bs'], ['1760F', 'Quests', 1500, 'bs'], ['371C', 'Hamburgers', 1600, 'bs'],
+  ['279B', 'Books', 1400, 'twop'], ['1538C', 'Number of Pairs', 1300, 'twop'], ['1324D', 'Pair of Topics', 1400, 'twop'], ['1690D', 'Black and White Stripe', 1000, 'twop'],
+  ['580C', 'Kefa and Park', 1500, 'graph1'], ['977E', 'Cyclic Components', 1500, 'graph1'], ['862B', 'Mahmoud and Ehab and the bipartiteness', 1300, 'graph1'], ['1037D', 'Valid BFS?', 1700, 'graph1'],
+  ['1195C', 'Basketball Exercise', 1400, 'dp1'], ['455A', 'Boredom', 1500, 'dp1'], ['1105C', 'Ayoub and Lost Array', 1500, 'dp1'],
+  ['230B', 'T-primes', 1300, 'nt'], ['26A', 'Almost Prime', 900, 'nt'], ['1520D', 'Same Differences', 1200, 'ds1'], ['1490F', 'Equalize the Array', 1500, 'ds1'],
+  ['1420B', 'Rock and Lever', 1200, 'bits'], ['1516B', 'AGAGA XOOORRR', 1500, 'bits'], ['1097B', 'Petr and a Combination Lock', 1200, 'bits'],
+  ['1234D', 'Distinct Characters Queries', 1600, 'seg'], ['1354D', 'Multiset', 1900, 'seg'], ['380C', 'Sereja and Brackets', 2000, 'seg'], ['1691D', 'Max GEQ Sum', 1800, 'seg'],
+  ['1213G', 'Path Queries', 1800, 'dsu'], ['25D', 'Roads not only in Berland', 1900, 'dsu'], ['1609D', 'Social Network', 1600, 'dsu'], ['1167C', 'News Distribution', 1400, 'dsu'],
+  ['545E', 'Paths and Trees', 2000, 'sp'], ['20C', 'Dijkstra?', 1900, 'sp'], ['580D', 'Kefa and Dishes', 1800, 'dp2'], ['1036C', 'Classy Numbers', 1800, 'dp2'],
+  ['1288C', 'Two Arrays', 1600, 'comb'], ['300C', 'Beautiful Numbers', 1800, 'comb'], ['126B', 'Password', 1700, 'str2'], ['432D', 'Prefixes and Suffixes', 2000, 'str2'],
+  ['1328E', 'Tree Queries', 1900, 'trees'], ['1092F', 'Tree with Maximum Cost', 1900, 'trees']
+];
+function pdData() { var v = ctLoad('gpc:pdd'); v.rango = v.rango || {}; v.man = v.man || {}; return v; }
+function pdRango(lv) { return pdData().rango[lv] || PD_RANGO[lv]; }
+function pdTomorrow() { return anIsoDate(anAdd(1)); }
+function pdChosen(lv) { var m = pdData().man[lv]; return m && m.d === pdTomorrow() ? PD_POOL.filter(function (p) { return p[0] === m.id; })[0] : null; }
+function pdFaltan() { return ['Beginner', 'Junior', 'Senior'].filter(function (l) { return !pdChosen(l); }).length; }
+function pdTopics(lv) { return GPC.topics.filter(function (t) { return PR_LV[lv][3].indexOf(t.level) >= 0; }); }
+function pdTopicName(k) { var t = GPC.topics.filter(function (x) { return x.id === k; })[0]; return t ? t.name : k; }
+function pdMembers(lv) { return RK_MEM.filter(function (m) { return m[2] === lv; }); }
+// quién del nivel ya lo resolvió (datos de prueba). API: user.status de cada miembro del nivel
+function pdSolver(p, lv) { var ms = pdMembers(lv); if (!ms.length || prHash(p[0] + lv) % 4) return null; return ms[prHash(p[1]) % ms.length][0]; }
+function pdFilters(lv) { var r = pdRango(lv), t = {}; pdDef(lv).forEach(function (k) { t[k] = true; }); return { lv: lv, temas: t, a: r[0], b: r[1] }; }
+function pdSearch(f) {
+  var ks = Object.keys(f.temas).filter(function (k) { return f.temas[k]; }), def = !ks.length;
+  if (def) ks = pdDef(f.lv);
+  var inT = PD_POOL.filter(function (p) { return ks.indexOf(p[3]) >= 0 && p[2] >= f.a && p[2] <= f.b; });
+  var ok = inT.filter(function (p) { return !pdSolver(p, f.lv); });
+  return { list: ok, hidden: inT.length - ok.length, def: def, ks: ks };
+}
+function pdCf(code) { var m = code.match(/^(\d+)([A-Z]\d?)$/); return m ? 'https://codeforces.com/problemset/problem/' + m[1] + '/' + m[2] : 'https://codeforces.com/problemset'; }
+function pdRk(r) { var k = GPC.rankOf(r); return '<span class="pd-r" style="color:' + k.color + '">' + r + '</span>'; }
+
+function pdBanner() {
+  var lv = PD.lv, h = PD_HOY[lv], n = pdMembers(lv).length, sol = Math.min(n, prHash(h[0] + lv) % (n + 1)), ch = pdChosen(lv), r = pdRango(lv);
+  var d = anAdd(1), fecha = d.getDate() + ' de ' + PR_MES[d.getMonth()];
+  return '<section class="pd-ban" aria-label="Hoy y mañana en ' + lv + '"><div><small>Hoy, ' + lv + '</small><b>' + h[0] + ' ' + prEsc(h[1]) + '</b><span>' + pdRk(h[2]) + ', lo ' + (sol === 1 ? 'resolvió 1' : 'resolvieron ' + sol) + ' de ' + n + '</span></div>' +
+    '<div class="' + (ch ? 'on' : 'off') + '"><small>Mañana, ' + fecha + '</small>' + (ch
+      ? '<b>' + ch[0] + ' ' + prEsc(ch[1]) + '</b><span>' + pdRk(ch[2]) + ', ' + prEsc(pdTopicName(ch[3])) + '. Se publica a las 00:00. <button type="button" class="pd-link" data-pd-quitar>Quitar</button></span>'
+      : '<b>Sin elegir</b><span>Si no eliges, a medianoche se publica uno de ' + prEsc(pdDef(lv).map(pdTopicName).join(' o ')) + ', entre ' + r[0] + ' y ' + r[1] + '.</span>') + '</div></section>';
+}
+function pdFilterCard() {
+  var f = PD.draft, r = pdRango(PD.lv), same = +f.a === r[0] && +f.b === r[1];
+  return '<section class="pr-card pd-f" aria-labelledby="pd-ft"><h2 class="pr-dsp" id="pd-ft">Buscar</h2>' +
+    '<fieldset class="pd-ts"><legend>Temas de ' + PD.lv + '</legend>' + pdTopics(PD.lv).map(function (t) {
+      return '<label><input type="checkbox" data-pd-t="' + t.id + '"' + (f.temas[t.id] ? ' checked' : '') + '><span>' + prEsc(t.name) + '</span>' + (pdDef(PD.lv).indexOf(t.id) >= 0 ? '<small>avanzado</small>' : '') + '</label>';
+    }).join('') + '</fieldset>' +
+    '<fieldset class="pd-rg"><legend>Rango de rating</legend><div><label class="pr-sr" for="pd-a">Desde</label><input id="pd-a" class="pr-in" type="number" step="100" min="800" max="3500" value="' + f.a + '" data-pd-a><span>a</span><label class="pr-sr" for="pd-b">Hasta</label><input id="pd-b" class="pr-in" type="number" step="100" min="800" max="3500" value="' + f.b + '" data-pd-b></div>' +
+    (same ? '<small>Es el rango de ' + PD.lv + '.</small>' : '<button type="button" class="pd-link" data-pd-saverango>Guardarlo como rango de ' + PD.lv + '</button>') + '</fieldset>' +
+    '<button type="button" class="pr-btn dark pd-go" data-pd-buscar>Buscar</button></section>';
+}
+function pdList() {
+  var s = pdSearch(PD.applied), ch = pdChosen(PD.lv);
+  var head = '<div class="pd-lh"><h2 class="pr-dsp" id="pd-lt">' + (s.list.length === 1 ? '1 candidato' : s.list.length + ' candidatos') + '</h2><span>Ningún ' + PD.lv + ' los resolvió</span></div>' +
+    (s.def ? '<p class="lg-note">No elegiste temas: se usan los de por defecto, ' + prEsc(s.ks.map(pdTopicName).join(' y ')) + '.</p>' : '');
+  var rows = s.list.map(function (p) {
+    var on = ch && ch[0] === p[0];
+    return '<div class="pd-row' + (on ? ' on' : '') + '"><span class="pd-code">' + p[0] + '</span><a href="' + pdCf(p[0]) + '" target="_blank" rel="noopener">' + prEsc(p[1]) + '<span class="pr-sr"> (abre Codeforces)</span></a><span class="pd-tema">' + prEsc(pdTopicName(p[3])) + '</span>' + pdRk(p[2]) +
+      (on ? '<span class="pd-ok">Elegido para mañana</span>' : '<button type="button" class="pr-btn dark sm" data-pd-pick="' + p[0] + '">Elegir para mañana</button>') + '</div>';
+  }).join('');
+  var empty = '<p class="pr-empty">No hay problemas de esos temas en ese rango que nadie de ' + PD.lv + ' haya resuelto. Prueba otro tema o abre el rango.</p>';
+  return '<section class="pr-card pd-l" aria-labelledby="pd-lt">' + head + (rows || empty) +
+    (s.hidden ? '<p class="lg-note">' + (s.hidden === 1 ? 'Otro problema no sale porque ya lo resolvió' : s.hidden + ' problemas más no salen porque ya los resolvió') + ' alguien de ' + PD.lv + '.</p>' : '') + '</section>';
+}
+function pdBody() { return pdBanner() + '<div class="pd-cols">' + pdFilterCard() + pdList() + '</div>'; }
+function pdTabs() {
+  return '<div class="pr-tabs" role="group" aria-label="Nivel">' + ['Beginner', 'Junior', 'Senior'].map(function (l) {
+    var ok = !!pdChosen(l);
+    return '<button type="button" data-pd-lv="' + l + '" aria-pressed="' + (PD.lv === l) + '"><i style="background:' + PR_LV[l][2] + '"></i>' + l + '<span class="pd-st">' + (ok ? 'listo' : 'falta') + '</span></button>';
+  }).join('') + '</div>';
+}
+function pdPill() {
+  var n = pdFaltan();
+  return '<a class="pr-pill" href="#/panel/dia"' + (n ? ' aria-label="Problema del día, falta elegir ' + n + (n === 1 ? ' nivel' : ' niveles') + '"' : '') + '><span class="pr-pi" style="background:#FDE7EF"><svg viewBox="0 0 24 24" fill="none" stroke="#C2185B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><b>Problema del día</b>' +
+    (n ? '<span class="pd-cnt" aria-hidden="true">' + n + '</span>' : '') + '<svg viewBox="0 0 24 24" fill="none" stroke="#C2185B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>';
+}
+function viewPdd() {
+  if (!PD.draft || PD.draft.lv !== PD.lv) { PD.draft = pdFilters(PD.lv); PD.applied = JSON.parse(JSON.stringify(PD.draft)); }
+  return '<div class="pr-page">' + prHero('Problema del día', 'panel', '<div id="pd-tabs">' + pdTabs() + '</div>', true) + '<main class="pr-main pd-main" id="pd-body">' + pdBody() + '</main></div>';
+}
+function pdRender(focusSel) {
+  var b = document.getElementById('pd-body'); if (!b) return;
+  b.innerHTML = pdBody(); document.getElementById('pd-tabs').innerHTML = pdTabs();
+  if (focusSel) { var el = document.querySelector(focusSel); if (el) el.focus(); }
+}
+document.addEventListener('click', function (e) {
+  if (!document.getElementById('pd-body')) return;
+  var b, v;
+  if ((b = e.target.closest('[data-pd-lv]'))) { PD.lv = b.dataset.pdLv; PD.draft = pdFilters(PD.lv); PD.applied = JSON.parse(JSON.stringify(PD.draft)); return pdRender('[data-pd-lv="' + PD.lv + '"]'); }
+  if (e.target.closest('[data-pd-buscar]')) {
+    if (!(+PD.draft.a <= +PD.draft.b)) return ctToast('El rating de inicio no puede ser mayor que el final.');
+    PD.applied = JSON.parse(JSON.stringify(PD.draft)); return pdRender('#pd-lt');
+  }
+  if ((b = e.target.closest('[data-pd-pick]'))) {
+    v = pdData(); v.man[PD.lv] = { d: pdTomorrow(), id: b.dataset.pdPick }; ctSave('gpc:pdd', v);
+    var p = pdChosen(PD.lv); pdRender(); return ctToast('Mañana ' + PD.lv + ' tendrá ' + p[0] + ' ' + p[1] + '.');
+  }
+  if (e.target.closest('[data-pd-quitar]')) { v = pdData(); delete v.man[PD.lv]; ctSave('gpc:pdd', v); pdRender(); return ctToast('Quitaste el problema de mañana de ' + PD.lv + '.'); }
+  if (e.target.closest('[data-pd-saverango]')) {
+    if (!(+PD.draft.a <= +PD.draft.b)) return ctToast('El rating de inicio no puede ser mayor que el final.');
+    v = pdData(); v.rango[PD.lv] = [+PD.draft.a, +PD.draft.b]; ctSave('gpc:pdd', v); pdRender('#pd-a'); return ctToast('El rango de ' + PD.lv + ' ahora es ' + PD.draft.a + ' a ' + PD.draft.b + '.');
+  }
+});
+document.addEventListener('change', function (e) {
+  if (!document.getElementById('pd-body')) return;
+  var el = e.target;
+  if (el.matches('[data-pd-t]')) PD.draft.temas[el.dataset.pdT] = el.checked;
+  else if (el.matches('[data-pd-a]') || el.matches('[data-pd-b]')) {
+    PD.draft[el.matches('[data-pd-a]') ? 'a' : 'b'] = +el.value || 0;
+    var f = document.querySelector('.pd-rg'), r = pdRango(PD.lv), same = +PD.draft.a === r[0] && +PD.draft.b === r[1], old = f.querySelector('small, .pd-link');
+    old.outerHTML = same ? '<small>Es el rango de ' + PD.lv + '.</small>' : '<button type="button" class="pd-link" data-pd-saverango>Guardarlo como rango de ' + PD.lv + '</button>';
+  }
+});
+
+/* ---------- Contenido: temas avanzados en el ciclo (RF-CON-18) y ventana de tema ---------- */
+// por ciclo: { idCiclo: { Junior: { idTema: fecha } } }. Cada ciclo nuevo empieza vacío.
+function ctAvAll() {
+  var v = ctLoad('gpc:ct:avanzados');
+  if (!localStorage.getItem('gpc:ct:avanzados')) v = { c3: { Beginner: { impl: '2026-09-07', math1: '2026-10-05' }, Junior: { bs: '2026-11-10', twop: '2026-11-24' }, Senior: { seg: '2026-10-20', dsu: '2026-11-17' } } };
+  return v;
+}
+function ctAvOf(lvn) { var S = cyStatus(cyData()); return S.cur ? ((ctAvAll()[S.cur.id] || {})[lvn] || {}) : {}; }
+// qué temas planea avanzar cada nivel en el ciclo: { idCiclo: { Junior: [idTema] } }. No todos los temas se avanzan.
+function ctPlanAll() {
+  var v = ctLoad('gpc:ct:plan');
+  if (!localStorage.getItem('gpc:ct:plan')) v = { c3: { Beginner: ['impl', 'math1', 'sort', 'greedy'], Junior: ['bs', 'twop', 'graph1', 'dp1'], Senior: ['seg', 'dsu', 'sp', 'trees'] } };
+  return v;
+}
+function ctPlanOf(lvn) { var S = cyStatus(cyData()); return S.cur ? ((ctPlanAll()[S.cur.id] || {})[lvn] || []) : []; }
+function ctTopBars() {
+  var S = cyStatus(cyData()), lvn = ctLvName(), av = ctAvOf(lvn), out = '';
+  if (S.cur) {
+    var pub = ctTmPub(), all = ctTopicsOf(pub, CT.lv), plan = ctPlanOf(lvn), ts = all.filter(function (t) { return plan.indexOf(t.id) >= 0; });
+    var n = ts.filter(function (t) { return av[t.id]; }).length, body;
+    if (CT.plan) {
+      body = '<fieldset class="ct-plan"><legend>Marca los temas que ' + lvn + ' va a avanzar en este ciclo</legend><div>' + all.map(function (t) {
+        var on = plan.indexOf(t.id) >= 0;
+        return '<label class="ct-pch' + (on ? ' on' : '') + '"><input type="checkbox" data-ct-plan="' + t.id + '"' + (on ? ' checked' : '') + '><span class="ct-avc" aria-hidden="true">' + prEsc(t.glyph) + '</span>' + prEsc(t.name) + '</label>';
+      }).join('') + '</div></fieldset>';
+    } else if (!ts.length) body = '<p class="pr-empty">Todavía no elegiste qué temas va a avanzar ' + lvn + ' en este ciclo.</p>';
+    else body = '<div class="ct-avl">' + ts.map(function (t) {
+      var on = !!av[t.id];
+      return '<button type="button" class="ct-avs' + (on ? ' on' : '') + '" data-ct-av="' + t.id + '" aria-pressed="' + on + '"><span class="ct-avc" aria-hidden="true">' + prEsc(t.glyph) + '</span><b>' + prEsc(t.name) + '</b><small>' + (on ? 'Avanzado el ' + lgDate(av[t.id]) : 'Marcar avanzado') + '</small></button>';
+    }).join('') + '</div>';
+    out += '<section class="pr-card ct-av" aria-labelledby="ct-avt"><div class="ct-avh"><div><h2 class="pr-dsp" id="ct-avt">Temas de ' + lvn + ' en el ' + prEsc(cyName(S.cur)) + '</h2>' +
+      (ts.length && !CT.plan ? '<span>' + n + ' de ' + ts.length + ' avanzados</span>' : '') + '</div>' +
+      '<button type="button" class="pr-btn ' + (CT.plan ? 'dark' : 'ghost') + '" data-ct-planed>' + (CT.plan ? 'Listo' : ts.length ? 'Elegir temas del ciclo' : 'Elegir temas') + '</button></div>' + body +
+      (CT.plan ? '' : '<p class="lg-note">Toca un tema cuando el grupo lo termine de ver. Cada ciclo empieza vacío, y el Problema del día usa los avanzados por defecto.</p>') + '</section>';
+  }
+  if (ctTmHasDraft()) out += '<div class="ct-tmbar" role="status"><b>Hay cambios en los temas en borrador</b><span>Los miembros todavía ven la versión publicada.</span><button type="button" class="pr-btn ghost" data-ct-tmdis>Descartar</button><button type="button" class="pr-btn dark" data-ct-tmpub>Publicar</button></div>';
+  return out;
+}
+var CTD = { id: null, name: '', glyph: '' };
+function ctTDialog(tid) {
+  var t = tid && ctTopic(tid);
+  CTD = { id: tid, name: t ? ctTName(t) : '', glyph: t ? ctTGlyph(t) : CT_GLYPHS[0] };
+  var box = document.getElementById('popbox'); box.className = 'box ctd';
+  ctTDraw(); document.getElementById('pop').classList.add('open');
+  var i = document.getElementById('ctd-n'); if (i) i.focus();
+}
+function ctTDraw() {
+  var box = document.getElementById('popbox'), t = CTD.id && ctTopic(CTD.id), subs = t ? ctCount(t, true) : 0, ts = ctLvTopics(CT.lv), pos = t ? ts.indexOf(t) : -1;
+  box.innerHTML = '<div class="ctd-in" role="group" aria-labelledby="ctd-t"><h3 class="pr-dsp" id="ctd-t">' + (t ? 'Editar tema' : 'Nuevo tema de ' + ctLvName()) + '</h3>' +
+    '<div class="ctd-top"><span class="ctd-gl" aria-hidden="true">' + prEsc(CTD.glyph) + '</span><div class="ct-fl"><label for="ctd-n">Nombre</label><input id="ctd-n" class="pr-in" value="' + prEsc(CTD.name) + '" data-ctd-n placeholder="Ej. Ventanas deslizantes"></div></div>' +
+    '<fieldset class="ctd-ic"><legend>Ícono</legend><div>' + CT_GLYPHS.map(function (g, i) {
+      return '<label><input type="radio" name="ctd-g" value="' + i + '" data-ctd-g' + (g === CTD.glyph ? ' checked' : '') + '><span>' + prEsc(g) + '</span></label>';
+    }).join('') + '</div></fieldset>' +
+    (t ? '<div class="ctd-pos"><span>Lugar ' + (pos + 1) + ' de ' + ts.length + ' en Guía y Roadmap</span><button type="button" class="pr-btn ghost sm" data-ctd-mv="-1"' + (pos <= 0 ? ' disabled' : '') + '>Subir</button><button type="button" class="pr-btn ghost sm" data-ctd-mv="1"' + (pos >= ts.length - 1 ? ' disabled' : '') + '>Bajar</button></div>' +
+      '<div class="ctd-del"><b>Eliminar este tema</b><span>Se borran ' + (subs === 1 ? 'su subtema' : 'sus ' + subs + ' subtemas') + '. Al publicar, se quitan las marcas de los miembros en sus problemas y se recalcula su avance en Guía y Roadmap.</span><button type="button" class="pd-link" data-ctd-del>Eliminar ' + prEsc(ctTName(t)) + '</button></div>' : '') +
+    '<div class="ctd-acts"><button type="button" class="pr-btn ghost" id="pclose">Cancelar</button><button type="button" class="pr-btn dark" data-ctd-save>' + (t ? 'Guardar como borrador' : 'Agregar como borrador') + '</button></div></div>';
+}
+function ctTClose() { document.getElementById('pop').classList.remove('open'); document.getElementById('popbox').className = 'box'; }
+document.addEventListener('input', function (e) { if (e.target.matches && e.target.matches('[data-ctd-n]')) CTD.name = e.target.value; });
+document.addEventListener('change', function (e) {
+  if (!e.target.matches || !e.target.matches('[data-ctd-g]')) return;
+  CTD.glyph = CT_GLYPHS[+e.target.value]; var g = document.querySelector('.ctd-gl'); if (g) g.textContent = CTD.glyph;
+});
+document.addEventListener('click', function (e) {
+  if (!document.querySelector('.ctd-in')) return;
+  var b, d = ctTmDraft();
+  if (e.target.id === 'pclose' || e.target.id === 'pop') { document.getElementById('popbox').className = 'box'; return; }
+  if (e.target.closest('[data-ctd-save]')) {
+    var nm = CTD.name.trim(); if (!nm) { ctToast('Escribe el nombre del tema.'); return document.getElementById('ctd-n').focus(); }
+    var nu = d.nuevos.filter(function (x) { return x.id === CTD.id; })[0];
+    if (!CTD.id) { var id = 'tm' + Date.now().toString(36); d.nuevos.push({ id: id, level: CT_SLUG_LV[CT.lv], name: nm, glyph: CTD.glyph }); CT.tid = id; CT.k = 0; CT.open[id] = true; }
+    else if (nu) { nu.name = nm; nu.glyph = CTD.glyph; if (CT_NEWT[nu.id]) { CT_NEWT[nu.id].name = nm; CT_NEWT[nu.id].glyph = CTD.glyph; } }
+    else { var t = ctTopic(CTD.id), m = d.meta[CTD.id] = d.meta[CTD.id] || {}; m.name = nm; m.glyph = CTD.glyph; if (nm === (t._name0 || t.name) && CTD.glyph === (t._glyph0 || t.glyph)) { delete m.name; delete m.glyph; if (!Object.keys(m).length) delete d.meta[CTD.id]; } }
+    ctTmSave(d); ctTClose(); ctRender(); return ctToast(CTD.id ? 'Guardaste "' + nm + '" como borrador.' : 'Agregaste "' + nm + '" como borrador. Publica para que lo vean los miembros.');
+  }
+  if ((b = e.target.closest('[data-ctd-mv]'))) {
+    var ts = ctLvTopics(CT.lv).map(function (x) { return x.id; }), i = ts.indexOf(CTD.id), j = i + +b.dataset.ctdMv;
+    if (j < 0 || j >= ts.length) return;
+    ts.splice(j, 0, ts.splice(i, 1)[0]); d.orden[CT.lv] = ts; ctTmSave(d); ctTDraw(); ctRender();
+    var f = document.querySelector('[data-ctd-mv="' + b.dataset.ctdMv + '"]'); if (f && !f.disabled) f.focus(); return;
+  }
+  if (e.target.closest('[data-ctd-del]')) {
+    var t2 = ctTopic(CTD.id), name = ctTName(t2);
+    if (!confirm('¿Eliminar "' + name + '" y sus subtemas? Queda como borrador hasta que publiques.')) return;
+    if (d.nuevos.some(function (x) { return x.id === CTD.id; })) d.nuevos = d.nuevos.filter(function (x) { return x.id !== CTD.id; });
+    else (d.meta[CTD.id] = d.meta[CTD.id] || {}).del = true;
+    if (d.orden[CT.lv]) d.orden[CT.lv] = d.orden[CT.lv].filter(function (x) { return x !== CTD.id; });
+    ctTmSave(d); if (CT.tid === CTD.id) CT.tid = null; ctTClose(); ctRender(); return ctToast('"' + name + '" se eliminará al publicar. Si fue un error, descarta los cambios.');
+  }
+});
+
+document.addEventListener('change', function (e) {
+  if (!e.target.matches || !e.target.matches('[data-ct-plan]')) return;
+  var S = cyStatus(cyData()); if (!S.cur) return;
+  var lvn = ctLvName(), tid = e.target.dataset.ctPlan, pl = ctPlanAll(), cur = ((pl[S.cur.id] = pl[S.cur.id] || {})[lvn] = pl[S.cur.id][lvn] || []);
+  if (e.target.checked) { if (cur.indexOf(tid) < 0) cur.push(tid); }
+  else {
+    pl[S.cur.id][lvn] = cur.filter(function (x) { return x !== tid; });
+    // un tema que sale del plan deja de contar como avanzado
+    var av = ctAvAll(); if (av[S.cur.id] && av[S.cur.id][lvn] && av[S.cur.id][lvn][tid]) { delete av[S.cur.id][lvn][tid]; ctSave('gpc:ct:avanzados', av); }
+  }
+  ctSave('gpc:ct:plan', pl); e.target.closest('label').classList.toggle('on', e.target.checked);
+  var tr = document.getElementById('ct-tree'); if (tr) tr.innerHTML = ctTree();
 });

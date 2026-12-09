@@ -85,3 +85,10 @@ body.en-on .nav,body.en-on footer{display:none}
 @media (prefers-reduced-motion:reduce){.en-card,.en-sheet,.en-msg,.en-vd,.en-sy{animation:none}.en-spin{animation-duration:2s}}
 /* cerrar sesión en la barra */
 .nav a.n.out{padding:0 12px}
+/* avisos de estado de la cuenta */
+.en-msg b{display:block;font-size:15px;margin-bottom:2px}
+.en-msg.wait{background:#FEF0DC;border:1px solid #F7C98B;color:#9A3412}
+.en-msg.bad{border:1px solid #F5A8C2}
+.en-msg.ok{background:#E3F6EC;border:1px solid #9BDDB9;color:#0B5D3B}
+.en-mact{display:flex;align-items:center;min-height:44px;margin-top:2px;padding:0;border:0;background:none;font:inherit;font-weight:700;font-size:14px;color:inherit;text-decoration:underline;cursor:pointer}
+.en-mact:focus-visible{outline:3px solid #8B5CF6;outline-offset:2px}

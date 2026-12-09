@@ -77,3 +77,24 @@ span.rk-av{display:grid;place-items:center;font-family:Rubik,sans-serif;font-wei
   .rk-who .rk-mono{display:none}
 }
 @media (prefers-reduced-motion:reduce){.rk-tabs button{transition:none}}
+/* ciclo vigente y cambio de puestos */
+.rk-cyc{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;width:fit-content;max-width:100%;margin:0 auto 18px;padding:8px 8px 8px 12px;border-radius:999px;background:#fff;border:1px solid #E2DCF2;box-shadow:0 10px 26px rgba(30,27,58,.08);font-size:15px;color:#45405F}
+.rk-cyc b{color:#1E1B3A}
+.rk-cyc .ic,.rk-first .ic{flex:none;width:34px;height:34px;border-radius:50%;background:#E7F8F6;display:grid;place-items:center}
+.rk-cyc .ic svg,.rk-first .ic svg{width:18px;height:18px}
+.rk-cyc .tg{padding:5px 14px;border-radius:999px;background:#0F766E;color:#fff;font-size:13px;font-weight:600}
+.rk-cyc .tg.vg{background:#F3EEFF;color:#6D28D9;font-weight:700}
+.rk-first{display:flex;align-items:center;gap:14px;max-width:900px;margin:0 auto 22px;padding:14px 18px;border-radius:20px;background:#FFF8EC;border:1px solid #F5D9A8}
+.rk-first .ic{background:#fff}
+.rk-first p{margin:0;font-size:15px;color:#5A3306}
+.rk-first b{color:#1E1B3A}
+.rk-nm{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.rk-nm small{font-size:12px;font-weight:600;color:#6D28D9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-row .w .mv,.rk-pmv .mv{display:inline-flex;align-items:center;gap:2px;font-size:14px;font-weight:700}
+.rk-row .w .mv.up,.rk-pmv .mv.up{color:#14905E}
+.rk-row .w .mv.dn,.rk-pmv .mv.dn{color:#C2264F}
+.rk-row .w .mv svg,.rk-pmv .mv svg{width:16px;height:16px}
+.rk-row .w .nw,.rk-pmv .nw{padding:2px 10px;border-radius:999px;background:#F3EEFF;color:#6D28D9;font-size:12px;font-weight:700}
+.rk-pmv{position:absolute;z-index:1;top:22px;right:18px;display:flex;align-items:center}
+.rk-pmv .eq{font-size:16px;font-weight:600;color:#8A85A3}
+.rk-cnote{position:relative;z-index:1;margin-top:2px;font-size:12px;font-weight:600;color:#6D28D9;text-align:center}

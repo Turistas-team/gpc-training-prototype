@@ -497,6 +497,21 @@ body.du-dim .nav{filter:brightness(.45)}
 @keyframes duDark{to{filter:brightness(.55) grayscale(.6)}}
 @keyframes duDrain{to{width:0}}
 @media (max-width:1000px){.dlp .dstage{grid-template-columns:minmax(0,1fr)}.dlp .dstage.din .dpc.me,.dlp .dstage.din .dpc:not(.me){animation-name:aRise}.dlp .dpc,.dlp .dmid{min-height:0}.dlp .dbeam,.dlp .dfilm .beam{display:none}}
+/* pausa del duelo cuando Codeforces no responde */
+.dlp .dsim{border:0;background:none;padding:6px 8px;min-height:40px;font:inherit;font-size:13px;font-weight:600;color:var(--ink2);text-decoration:underline;cursor:pointer}
+.dlp .dtm.pz{color:#C2410C}
+.dlp .dpz{position:absolute;inset:-12px;z-index:20;display:grid;place-items:center;padding:16px;border-radius:28px;background:rgba(30,27,58,.42);backdrop-filter:saturate(.5);animation:dpzIn .25s ease both}
+.dlp .dpzc{width:min(440px,100%);background:#fff;border-radius:28px;box-shadow:0 30px 80px rgba(30,27,58,.35);padding:28px 24px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.dlp .dpzc h2{margin:0;font-size:30px}
+.dlp .dpzc p{margin:0;color:#45405F;font-size:15px;line-height:1.55}
+.dlp .dpzc small{font-size:13px;color:#8A85A3}
+.dlp .dpzi{width:72px;height:72px;border-radius:50%;background:#FEF0DC;color:#C2410C;display:grid;place-items:center}
+.dlp .dpzi svg{width:34px;height:34px}
+.dlp .dpzt{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#625C80}
+.dlp .dpzc.cd{width:auto;padding:24px 44px;gap:4px}
+.dlp .dpzk{font-size:14px;font-weight:700;color:#0F766E}
+.dlp .dpzn{font-family:Rubik,sans-serif;font-weight:800;font-size:84px;line-height:1}
+@keyframes dpzIn{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.dlp *,.dlp .dstage{animation:none!important}.dlp .dcine,.dlp .dfilm,.dlp .ddim,.dlp .dred,.dlp .dslash{display:none}}
 /* inicio del duelo: toda la pantalla se vuelve el VS, incluso el menú desaparece */
 .nav{transition:opacity .3s ease,filter .35s ease}
@@ -953,9 +968,9 @@ function topicsHtml(slug) {
   return G.topics.filter(function (t) { return L[4].indexOf(t.level) >= 0; }).map(function (t, i) {
     // la card queda limpia; los subtemas se despliegan al tocarla y cada uno abre el tema
     return '<div class="tp" style="--row:' + Math.floor(i / 2) + ';--c:' + L[5] + '"><button type="button" class="tph" data-tx aria-expanded="false">' +
-      '<span class="ic" style="background:' + TINT[i % 5] + '"><svg viewBox="0 0 48 48" aria-hidden="true">' + (TI[t.id] || '') + '</svg></span>' +
+      '<span class="ic" style="background:' + TINT[i % 5] + '"><svg viewBox="0 0 48 48" aria-hidden="true">' + (TI[t.id] || '<text x="24" y="31" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor">' + String(t.glyph || '').replace(/[&<>]/g, '') + '</text>') + '</svg></span>' +
       '<span class="tx"><b>' + t.name + '</b><span class="sub">' + t.concepts.length + ' subtemas</span></span>' +
-      '<span class="pg"><span>' + t.solved + ' / ' + t.total + '</span><span class="bar"><i style="width:' + Math.round(t.solved / t.total * 100) + '%"></i></span></span>' +
+      '<span class="pg"><span>' + t.solved + ' / ' + t.total + '</span><span class="bar"><i style="width:' + (t.total ? Math.round(t.solved / t.total * 100) : 0) + '%"></i></span></span>' +
       '<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button>' +
       '<div class="subs"><div>' + t.concepts.map(function (c) {
         return '<a class="sbt" href="#/sub/' + t.id + '/' + t.concepts.indexOf(c) + '"><i></i><span>' + c + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>';
@@ -1368,7 +1383,7 @@ function rmBody() {
   ps.forEach(function (p, i) { if (!p.ok && ci < 0) ci = i; });
   var nOk = ps.filter(function (p) { return p.ok; }).length, h = '';
   if (ci >= 0) {
-    var t = ts[ci], p = ps[ci], pct = Math.round(p.done / p.total * 100);
+    var t = ts[ci], p = ps[ci], pct = p.total ? Math.round(p.done / p.total * 100) : 0;
     h += wrap('<section class="rcard rnext"><span class="tx"><span class="rlbl">Sigue con</span><b class="dsp">' + t.name + '</b><span class="sub">Siguiente subtema: <b style="color:var(--ink)">' + t.concepts[p.next] + '</b></span></span>' +
       '<span class="pg"><span><span>Esenciales</span><span class="mono">' + p.done + ' / ' + p.total + '</span></span><span class="rbar"><i style="width:' + pct + '%;background:' + rmLvl(t).color + '"></i></span></span>' +
       '<a class="rbtn" href="#/sub/' + t.id + '/' + p.next + '">Continuar' + RM_ICO.go + '</a></section>');
@@ -1377,7 +1392,7 @@ function rmBody() {
   }
   h += wrap('<section class="rcard"><div class="rhead"><span><h2 class="dsp">Tus temas</h2><small>' + nOk + ' de ' + ts.length + ' terminados</small></span><button type="button" class="rbtn ghost" data-rm="pick">' + RM_ICO.plus + 'Agregar temas</button></div>' +
     ts.map(function (t, i) {
-      var p = ps[i], L = rmLvl(t), pct = Math.round(p.done / p.total * 100);
+      var p = ps[i], L = rmLvl(t), pct = p.total ? Math.round(p.done / p.total * 100) : 0;
       return '<div class="rrow' + (p.ok ? ' ok' : i === ci ? ' now' : '') + '"><span class="rn">' + (p.ok ? RM_ICO.ok : i + 1) + '</span>' +
         '<a class="rnm" href="#/sub/' + t.id + '/' + (p.next < 0 ? 0 : p.next) + '"><b>' + t.name + '</b><span class="rlv"><i style="background:' + L.color + '"></i>' + L.name + ', ' + t.concepts.length + ' subtemas</span></a>' +
         '<span class="rbar"><i style="width:' + pct + '%;background:' + (p.ok ? '#16A34A' : L.color) + '"></i></span><span class="rct">' + p.done + ' / ' + p.total + '</span>' +
@@ -1442,7 +1457,44 @@ function duAv(me) { return '<img src="' + (me ? DU_ME_IMG : DU_RV.img) + '" alt=
 var DU_WA = { me: [0, 1, 2, 1, 0, 1, 0], rv: [1, 0, 1, 2, 0, 0, 1] };
 var DU_BRK = 30; // descanso entre rondas, en segundos
 function duReset() { DU = { scr: 'cfg', n: 1, lo: 1400, round: 0, res: [], tm: [], fx: '', busy: false, tin: true, copied: false }; }
-function duStop() { if (DU) { clearInterval(DU.tick); clearTimeout(DU.wait); clearInterval(DU.btick); DU.tick = DU.wait = DU.btick = null; } }
+function duStop() { if (DU) { clearInterval(DU.tick); clearTimeout(DU.wait); clearInterval(DU.btick); clearInterval(DU.ptick); DU.tick = DU.wait = DU.btick = DU.ptick = null; DU.pz = null; } }
+/* pausa cuando Codeforces no responde (RF-DUE-22): el reloj de la ronda se detiene para los dos y vuelve con una cuenta 3, 2, 1.
+   Prototipo: la caída se simula con un botón y Codeforces "vuelve" al cuarto intento o con Simular que vuelve. */
+function duPz() {
+  var z = DU && DU.pz; if (!z) return '';
+  var now = Date.now();
+  if (z.cd) return '<div class="dpz" role="status" aria-live="polite"><div class="dpzc cd"><span class="dpzk">Codeforces volvió</span><b class="dpzn">' + Math.max(1, Math.ceil((z.cd - now) / 1000)) + '</b><span>Seguimos en…</span></div></div>';
+  return '<div class="dpz" role="alertdialog" aria-labelledby="dpz-t" aria-describedby="dpz-d"><div class="dpzc"><span class="dpzi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span>' +
+    '<h2 class="dsp" id="dpz-t">Duelo en pausa</h2><p id="dpz-d">Codeforces no responde, así que no podemos verificar envíos. El reloj se detuvo en <b class="mono">' + duFmt(z.left) + '</b> para ti y para ' + DU_RV.h + '.</p>' +
+    '<span class="dpzt"><span class="sspin" aria-hidden="true"></span>Intento ' + z.tries + ', el próximo en ' + Math.max(1, Math.ceil((z.next - now) / 1000)) + ' s</span>' +
+    '<small>Puedes seguir resolviendo en Codeforces si te carga.</small><button type="button" class="dsim" data-du="cfup">Simular que vuelve</button></div></div>';
+}
+function duPzDraw() {
+  var st = document.querySelector('.dlp .dstage'); if (!st) return;
+  var o = st.querySelector('.dpz'), h = duPz();
+  if (!h) { if (o) o.remove(); return; }
+  if (!o) { st.insertAdjacentHTML('beforeend', h); return; }
+  // se actualiza por dentro para no reiniciar la entrada; solo cambia de tarjeta al pasar a la cuenta regresiva
+  var t = document.createElement('div'); t.innerHTML = h; var n = t.firstChild, c = o.firstChild, nc = n.firstChild;
+  if (c.className !== nc.className) { o.replaceChild(nc, c); ['role', 'aria-live', 'aria-labelledby', 'aria-describedby'].forEach(function (k) { if (n.hasAttribute(k)) o.setAttribute(k, n.getAttribute(k)); else o.removeAttribute(k); }); }
+  else if (c.innerHTML !== nc.innerHTML) {
+    var keep = document.activeElement && c.contains(document.activeElement) ? document.activeElement.dataset.du : null;
+    c.innerHTML = nc.innerHTML; if (keep) { var f = c.querySelector('[data-du="' + keep + '"]'); if (f) f.focus(); }
+  }
+}
+function duPzStart() {
+  DU.pz = { left: DU.tEnd - Date.now(), tries: 1, next: Date.now() + 2000, cd: 0 }; DU.busy = false;
+  clearInterval(DU.ptick);
+  DU.ptick = setInterval(function () {
+    var z = DU && DU.pz; if (!z) return;
+    var now = Date.now();
+    if (z.cd) { if (now >= z.cd) { clearInterval(DU.ptick); DU.ptick = null; DU.tEnd = now + z.left; DU.pz = null; duPaint(); var vb = document.querySelector('.dlp [data-du="verify"]'); if (vb) vb.focus({ preventScroll: true }); return; } }
+    else if (now >= z.next) { z.tries++; if (z.tries >= 4) z.cd = now + 3000; else z.next = now + 2000 * Math.pow(2, z.tries - 1); }
+    duPzDraw();
+  }, 250);
+  duPaint();
+  var f = document.querySelector('.dlp [data-du="cfup"]'); if (f) f.focus({ preventScroll: true });
+}
 function duFmt(ms) { var t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ':' + (t % 60 < 10 ? '0' : '') + (t % 60); }
 function duPts(w) { return DU.res.filter(function (x) { return x === w; }).length; }
 var DU_ICO = {
@@ -1478,7 +1530,8 @@ function duMid() {
   if (DU.scr === 'round') {
     var e = DU.res[DU.round], pn = DU_P[DU.round];
     var h = '<span class="dlbl">Ronda ' + (DU.round + 1) + ' de ' + n + '</span><a class="dpn" href="https://codeforces.com/problemset" target="_blank" rel="noopener"><b>' + pn + '</b>' + DU_ICO.link + '</a>';
-    if (!e) return h + '<span class="dtm">' + duFmt(DU.tEnd - Date.now()) + '</span><button type="button" class="dbtn" data-du="verify"' + (DU.busy ? ' disabled><span class="sspin"></span>Verificando' : '>Verificar AC') + '</button>';
+    if (!e) return h + '<span class="dtm' + (DU.pz ? ' pz' : '') + '">' + duFmt(DU.pz ? DU.pz.left : DU.tEnd - Date.now()) + '</span><button type="button" class="dbtn" data-du="verify"' + (DU.pz ? ' disabled>Verificar AC' : DU.busy ? ' disabled><span class="sspin"></span>Verificando' : '>Verificar AC') + '</button>' +
+      (DU.pz ? '' : '<button type="button" class="dsim" data-du="cfdown">Simular que Codeforces no responde</button>');
     if (e === 'me') return h + '<span class="dtm">' + duFmt(DU.left) + '</span><span class="dtag ok">Punto para ti</span>' + (DU.fx === 'ac' ? '<span class="dstamp">AC</span>' : '');
     if (e === 'rv') return h + '<span class="dtm">' + duFmt(DU.left) + '</span><span class="dtag rv">AC de ' + DU_RV.h + '</span>';
     return h + DU_ICO.hg + '<span class="dtag">Nadie sumó</span>';
@@ -1654,7 +1707,7 @@ function duPaint() {
   if (DU.fx === 'champ') duChamp();
   var film = DU.fx === 'film', flip = DU.flip && DU.scr !== 'end';
   DU.flip = false;
-  box.querySelector('.dbody').innerHTML = '<div class="dstage fx-' + (DU.fx || 'none') + (DU.scr === 'end' ? ' won' : '') + (tin ? ' din' : '') + '">' + duCard('me') + '<section class="dmid' + (flip ? ' dflip' : '') + '">' + duMid() + '</section>' + duCard('rv') + duFx() + '</div>' + (game ? '' : duHist());
+  box.querySelector('.dbody').innerHTML = '<div class="dstage fx-' + (DU.fx || 'none') + (DU.scr === 'end' ? ' won' : '') + (tin ? ' din' : '') + '">' + duCard('me') + '<section class="dmid' + (flip ? ' dflip' : '') + '">' + duMid() + '</section>' + duCard('rv') + duFx() + duPz() + '</div>' + (game ? '' : duHist());
   DU.fx = '';
   // en la partida las tres cartas quedan centradas en el espacio bajo el menú
   var bd = box.querySelector('.dbody');
@@ -1665,7 +1718,7 @@ function duPaint() {
   if (film) duFilm();
   if (tr.classList.contains('duel')) tr.style.minHeight = Math.max(window.innerHeight, box.offsetTop + box.offsetHeight + 72) + 'px';
   // relojes: el de la ronda y el del descanso
-  if (DU.scr === 'round' && !DU.res[DU.round] && !DU.tick) DU.tick = setInterval(function () { var el = document.querySelector('.dlp .dtm'); if (el && DU.scr === 'round' && !DU.res[DU.round]) el.textContent = duFmt(DU.tEnd - Date.now()); }, 1000);
+  if (DU.scr === 'round' && !DU.res[DU.round] && !DU.tick) DU.tick = setInterval(function () { var el = document.querySelector('.dlp .dtm'); if (el && DU.scr === 'round' && !DU.res[DU.round]) el.textContent = duFmt(DU.pz ? DU.pz.left : DU.tEnd - Date.now()); }, 1000);
   // tras el veredicto, se ve la animación y pasa al descanso o al final
   if (DU.scr === 'round' && DU.res[DU.round] && !DU.wait) DU.wait = setTimeout(function () {
     DU.wait = null;
@@ -1713,8 +1766,10 @@ function duAct(a, i) {
     duOutro(function () { DU.scr = 'ready'; DU.round = 0; DU.res = []; DU.tm = []; DU.busy = false; DU.tin = true; DU.key = null; duPaint(); });
     return;
   }
+  else if (a === 'cfdown') { if (DU.scr === 'round' && !DU.res[DU.round] && !DU.pz && !DU.busy) duPzStart(); return; }
+  else if (a === 'cfup') { if (DU.pz && !DU.pz.cd) { DU.pz.cd = Date.now() + 3000; duPzDraw(); } return; }
   else if (a === 'verify') {
-    if (DU.busy || DU.res[DU.round]) return;
+    if (DU.busy || DU.res[DU.round] || DU.pz) return;
     DU.busy = true; duRender();
     DU.wait = setTimeout(function () {
       var e = DU_SCRIPT[n][DU.round];
@@ -1753,7 +1808,7 @@ function leaveDuel(tr, anim) {
     return;
   }
   if (DU) { clearTimeout(DU.out); DU.out = null; }
-  if (DU) { clearInterval(DU.tick); clearInterval(DU.btick); clearTimeout(DU.wait); DU.tick = DU.btick = DU.wait = null; DU.busy = false; }
+  if (DU) { clearInterval(DU.tick); clearInterval(DU.btick); clearTimeout(DU.wait); clearInterval(DU.ptick); DU.tick = DU.btick = DU.wait = DU.ptick = null; DU.busy = false; if (DU.pz) { DU.tEnd = Date.now() + DU.pz.left; DU.pz = null; } }
   if (DU) { clearTimeout(DU.swap); DU.swap = null; DU.key = null; }
   duCinemaEnd(); duBgOff(); tr.classList.remove('dgame');
   if (tr.classList.contains('duel')) { tr.classList.remove('duel'); var a = tr.querySelector('.apg'); tr.style.minHeight = Math.max(window.innerHeight, a.offsetTop + a.offsetHeight + 72) + 'px'; }
@@ -1831,7 +1886,7 @@ function render() {
   else if (r === 'comparar') html = viewComparar(decodeURIComponent(p[1] || ''));
   else if (r === 'estadisticas') html = viewEstadisticas();
   else if (r === 'cuaderno') html = viewCuaderno();
-  else if (r === 'panel') html = p[1] === 'actividad' ? viewPanel() : p[1] === 'contenido' ? viewContenido() : p[1] === 'logros' ? viewLogrosEd(p[2]) : p[1] === 'anuncios' ? viewAnuncios() : viewPanelHub();
+  else if (r === 'panel') html = p[1] === 'actividad' ? viewPanel() : p[1] === 'contenido' ? viewContenido() : p[1] === 'logros' ? viewLogrosEd(p[2]) : p[1] === 'anuncios' ? viewAnuncios() : p[1] === 'ciclos' ? viewCiclos(p[2]) : p[1] === 'miembros' ? viewMiembros() : p[1] === 'dia' ? viewPdd() : viewPanelHub();
   else { r = 'training'; html = viewTraining(); }
   V.innerHTML = html;
   if (r === 'cuaderno') cqEnter();
